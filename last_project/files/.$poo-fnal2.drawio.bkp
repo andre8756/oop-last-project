@@ -796,7 +796,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="dve15Ndmr7Hoew_X-wOL-256" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="0..*" vertex="1">
-          <mxGeometry height="30" width="60" x="-1222" y="270" as="geometry" />
+          <mxGeometry height="30" width="60" x="-1226" y="270" as="geometry" />
         </mxCell>
         <mxCell id="dve15Ndmr7Hoew_X-wOL-257" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="veiculos" vertex="1">
           <mxGeometry height="30" width="60" x="-1275" y="270" as="geometry" />

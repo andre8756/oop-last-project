@@ -143,7 +143,7 @@ public class Viagem {
     // verifica se a viagem ainda esta em andamento antes de retornar o valorTotal
     public double getValorTotal(){
 
-        if(!isEmAndamento()){
+        if(isEmAndamento()){
             throw new IllegalStateException("O valor total ainda não pode ser calculado!");
         }
 
