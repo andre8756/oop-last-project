@@ -89,6 +89,10 @@ public class Estacao implements Serializable {
         return contadorEstacao;
     }
 
+    public static void atualizarContador(int codigo) {
+        contadorEstacao = Math.max(contadorEstacao, codigo);
+    }
+
     public String getNome() {
         return nome;
     }

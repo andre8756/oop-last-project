@@ -35,6 +35,7 @@ public class VeiculoArquivo {
     }
 
     public ArrayList<Veiculo> carregar() throws IOException, ClassNotFoundException {
+        ArrayList<Veiculo> veiculos = new ArrayList<>();
         try (ObjectInputStream input = new ObjectInputStream(
                 new BufferedInputStream(new FileInputStream(nomeArquivo)))) {
             int quantidade = input.readInt();
@@ -42,7 +43,6 @@ public class VeiculoArquivo {
                 throw new StreamCorruptedException("Quantidade de veículos inválida no arquivo.");
             }
 
-            ArrayList<Veiculo> veiculos = new ArrayList<>();
             for (int i = 0; i < quantidade; i++) {
                 Object objeto = input.readObject();
                 if (!(objeto instanceof Veiculo veiculo)) {
@@ -50,7 +50,11 @@ public class VeiculoArquivo {
                 }
                 veiculos.add(veiculo);
             }
-            return veiculos;
         }
+
+        for (Veiculo veiculo : veiculos) {
+            Veiculo.atualizarContador(veiculo.getCodigo());
+        }
+        return veiculos;
     }
 }

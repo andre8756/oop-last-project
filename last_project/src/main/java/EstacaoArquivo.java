@@ -35,6 +35,7 @@ public class EstacaoArquivo {
     }
 
     public ArrayList<Estacao> carregar() throws IOException, ClassNotFoundException {
+        ArrayList<Estacao> estacoes = new ArrayList<>();
         try (ObjectInputStream input = new ObjectInputStream(
                 new BufferedInputStream(new FileInputStream(nomeArquivo)))) {
             int quantidade = input.readInt();
@@ -42,7 +43,6 @@ public class EstacaoArquivo {
                 throw new StreamCorruptedException("Quantidade de estações inválida no arquivo.");
             }
 
-            ArrayList<Estacao> estacoes = new ArrayList<>();
             for (int i = 0; i < quantidade; i++) {
                 Object objeto = input.readObject();
                 if (!(objeto instanceof Estacao estacao)) {
@@ -50,7 +50,11 @@ public class EstacaoArquivo {
                 }
                 estacoes.add(estacao);
             }
-            return estacoes;
         }
+
+        for (Estacao estacao : estacoes) {
+            Estacao.atualizarContador(estacao.getCodigo());
+        }
+        return estacoes;
     }
 }

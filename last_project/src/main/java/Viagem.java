@@ -118,6 +118,10 @@ public class Viagem implements Serializable {
         return contadorViagem;
     }
 
+    public static void atualizarContador(int codigo) {
+        contadorViagem = Math.max(contadorViagem, codigo);
+    }
+
     // returna true se a dataFim == null
     public boolean isEmAndamento() {
         return dataFim == null;

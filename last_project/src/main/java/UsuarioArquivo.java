@@ -35,6 +35,7 @@ public class UsuarioArquivo {
     }
 
     public ArrayList<Usuario> carregar() throws IOException, ClassNotFoundException {
+        ArrayList<Usuario> usuarios = new ArrayList<>();
         try (ObjectInputStream input = new ObjectInputStream(
                 new BufferedInputStream(new FileInputStream(nomeArquivo)))) {
             int quantidade = input.readInt();
@@ -42,7 +43,6 @@ public class UsuarioArquivo {
                 throw new StreamCorruptedException("Quantidade de usuários inválida no arquivo.");
             }
 
-            ArrayList<Usuario> usuarios = new ArrayList<>();
             for (int i = 0; i < quantidade; i++) {
                 Object objeto = input.readObject();
                 if (!(objeto instanceof Usuario usuario)) {
@@ -50,7 +50,13 @@ public class UsuarioArquivo {
                 }
                 usuarios.add(usuario);
             }
-            return usuarios;
         }
+
+        for (Usuario usuario : usuarios) {
+            for (Viagem viagem : usuario.getViagens()) {
+                Viagem.atualizarContador(viagem.getCodigo());
+            }
+        }
+        return usuarios;
     }
 }

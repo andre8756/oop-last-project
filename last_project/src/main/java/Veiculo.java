@@ -62,6 +62,10 @@ public abstract class Veiculo implements Serializable {
         return contadorVeiculo;
     }
 
+    public static void atualizarContador(int codigo) {
+        contadorVeiculo = Math.max(contadorVeiculo, codigo);
+    }
+
     public String getModelo() {
         return modelo;
     }
