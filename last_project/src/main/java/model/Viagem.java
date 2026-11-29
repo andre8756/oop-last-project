@@ -42,6 +42,16 @@ public class Viagem implements Serializable {
             throw new IllegalArgumentException("A estação de partida não possui este veículo!");
         }
 
+        if(usuario.getCarteira().getSaldo() < 5){
+            throw new IllegalArgumentException("O usuário precisa ter pelo menos R$ 05,00 em créditos para iniciar a viagem");
+        }
+
+        if(veiculo instanceof Eletrico){
+            if(((Eletrico) veiculo).getBateria().getCarga() < 20){
+                throw new IllegalArgumentException("Veiculo elétrico não possui carga mínima para viagem!");
+            }
+        }
+
         estacaoPartida.removerVeiculo(veiculo);
 
         this.usuario = usuario;
