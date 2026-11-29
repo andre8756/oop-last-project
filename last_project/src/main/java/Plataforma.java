@@ -86,12 +86,13 @@ public class Plataforma {
     // ======================= USUARIOS =======================
 
     public boolean cadastrarUsuario(Usuario usuario) {
+
         if (usuario == null) {
             throw new IllegalArgumentException("Usuário não pode ser nulo.");
         }
 
         if (buscarUsuarioPorCpf(usuario.getCpf()) != null) {
-            return false;
+            throw new IllegalArgumentException("Usuário já registrado na plataforma!");
         }
 
         for(Plano plan : planos){
@@ -104,7 +105,7 @@ public class Plataforma {
     }
 
     public boolean removerUsuario(Usuario usuario) {
-        if (usuario == null) {
+        if (usuario == null || !usuario.isContaAtiva()) {
             return false;
         }
 
@@ -115,7 +116,8 @@ public class Plataforma {
             return false;
         }
 
-        return usuarios.remove(usuarioCadastrado);
+        usuario.setContaAtiva(false);
+        return true;
     }
 
     public Usuario buscarUsuarioPorCpf(String cpf) {

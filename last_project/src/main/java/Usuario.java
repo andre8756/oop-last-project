@@ -12,6 +12,7 @@ public class Usuario implements Serializable {
     private Carteira carteira;
     private Plano plano;
     private ArrayList<Viagem> viagens;
+    private boolean contaAtiva;
 
     public Usuario(String cpf, String nome, String email, String telefone, Plano plano) {
         if (plano == null) {
@@ -37,6 +38,7 @@ public class Usuario implements Serializable {
         this.carteira = new Carteira();
         this.plano = plano;
         this.viagens = new ArrayList<>();
+        this.contaAtiva = true;
     }
 
     private static boolean telefoneValido(String telefone) {
@@ -51,6 +53,10 @@ public class Usuario implements Serializable {
     }
 
     public boolean mudarPlano(Plano plano) {
+        if (contaAtiva == false){
+            throw new IllegalArgumentException("Não é possível mudar de plano com a conta do usuário inativa");
+        }
+
         if(plano == this.plano){
             return false;
         }
@@ -77,16 +83,18 @@ public class Usuario implements Serializable {
     }
 
     public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida) {
+
+        if (contaAtiva == false){
+            throw new IllegalArgumentException("Não é possível mudar de plano com a conta do usuário inativa");
+        }
+
         if (veiculo == null) {
             throw new IllegalArgumentException("Veículo não pode ser nulo para iniciar uma viagem.");
         }
         if (estacaoPartida == null) {
             throw new IllegalArgumentException("Estação de partida não pode ser nula para iniciar uma viagem.");
         }
-        if (carteira.getSaldo() < 5
-                || possuiViagemEmAndamento()
-                || veiculo.getStatus() != StatusVeiculo.DISPONIVEL
-                || (veiculo instanceof Eletrico eletrico && eletrico.getCargaBateria() < 20)) {
+        if (carteira.getSaldo() < 5 || possuiViagemEmAndamento() || veiculo.getStatus() != StatusVeiculo.DISPONIVEL || (veiculo instanceof Eletrico eletrico && eletrico.getCargaBateria() < 20)) {
             return false;
         }
 
@@ -151,5 +159,13 @@ public class Usuario implements Serializable {
             throw new IllegalArgumentException("Erro: Viagem inválida");
         }
         this.viagens.add(viagem);
+    }
+
+    public boolean isContaAtiva(){
+        return contaAtiva;
+    }
+
+    public void setContaAtiva(boolean contaAtiva) {
+        this.contaAtiva = contaAtiva;
     }
 }
