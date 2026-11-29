@@ -1,6 +1,8 @@
-import Enums.StatusVeiculo;
+package model;
 
-public abstract class Eletrico extends Veiculo{
+import model.Enums.StatusVeiculo;
+
+public abstract class Eletrico extends Veiculo {
 
     private static final int CARGA_MINIMA_VIAGEM = 20;
 

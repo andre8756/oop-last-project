@@ -1,3 +1,5 @@
+package model;
+
 public class BicicletaEletrica extends Eletrico {
     private static final double TAXA_DESBLOQUEIO = 2.00;
     private static final double VALOR_MINUTO = 0.30;

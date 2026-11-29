@@ -1,3 +1,5 @@
+package model;
+
 import java.io.Serializable;
 
 public abstract class Plano implements Serializable {

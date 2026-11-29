@@ -1,3 +1,5 @@
+package model;
+
 public class PlanoAvulso extends Plano{
 
     public PlanoAvulso() {
