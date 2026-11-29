@@ -1,0 +1,272 @@
+package model;
+
+import model.Enums.StatusVeiculo;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ViagemTest {
+
+    @Test
+    @DisplayName("VIA-01 - permitir construcao para usuario ativo")
+    void VIA_01_permitirConstrucaoParaUsuarioAtivo() {
+        Usuario usuario = novoUsuario();
+        Estacao partida = novaEstacao();
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+
+        Viagem viagem = new Viagem(usuario, veiculo, partida);
+
+        assertTrue(viagem.isEmAndamento());
+        assertEquals(StatusVeiculo.EM_USO, veiculo.getStatus());
+        assertEquals(0, partida.getQuantidadeVeiculos());
+    }
+
+    @Test
+    @DisplayName("VIA-02 - rejeitar construcao para usuario inativo")
+    void VIA_02_rejeitarConstrucaoParaUsuarioInativo() {
+        Usuario usuario = novoUsuario();
+        usuario.setContaAtiva(false);
+        Estacao partida = novaEstacao();
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+
+        assertThrows(IllegalArgumentException.class, () -> new Viagem(usuario, veiculo, partida));
+        assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
+        assertEquals(1, partida.getQuantidadeVeiculos());
+    }
+
+    @Test
+    @DisplayName("VIA-03 - rejeitar usuario nulo")
+    void VIA_03_rejeitarUsuarioNulo() {
+        Estacao partida = novaEstacao();
+        BicicletaMecanica veiculo = novaBicicletaEstacionada(partida);
+
+        assertThrows(IllegalArgumentException.class, () -> new Viagem(null, veiculo, partida));
+    }
+
+    @Test
+    @DisplayName("VIA-04 - rejeitar veiculo nulo")
+    void VIA_04_rejeitarVeiculoNulo() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Viagem(novoUsuario(), null, novaEstacao()));
+    }
+
+    @Test
+    @DisplayName("VIA-05 - rejeitar estacao de partida nula")
+    void VIA_05_rejeitarEstacaoDePartidaNula() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Viagem(novoUsuario(), new BicicletaMecanica("Urbana"), null));
+    }
+
+    @Test
+    @DisplayName("VIA-06 - rejeitar veiculo ausente da estacao de partida")
+    void VIA_06_rejeitarVeiculoAusenteDaEstacaoDePartida() {
+        Estacao partida = novaEstacao();
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+
+        assertThrows(IllegalArgumentException.class, () -> new Viagem(novoUsuario(), veiculo, partida));
+        assertEquals(0, partida.getQuantidadeVeiculos());
+        assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("VIA-07 - encerrar viagem em estacao com vaga")
+    void VIA_07_encerrarViagemEmEstacaoComVaga() {
+        Viagem viagem = novaViagem();
+        Estacao chegada = novaEstacao();
+
+        assertTrue(viagem.encerrarViagem(chegada));
+        assertFalse(viagem.isEmAndamento());
+        assertNotNull(viagem.getDataFim());
+        assertEquals(1, chegada.getQuantidadeVeiculos());
+        assertEquals(StatusVeiculo.DISPONIVEL, viagem.getVeiculo().getStatus());
+    }
+
+    @Test
+    @DisplayName("VIA-08 - rejeitar encerramento com estacao nula")
+    void VIA_08_rejeitarEncerramentoComEstacaoNula() {
+        Viagem viagem = novaViagem();
+
+        assertThrows(IllegalArgumentException.class, () -> viagem.encerrarViagem(null));
+        assertTrue(viagem.isEmAndamento());
+    }
+
+    @Test
+    @DisplayName("VIA-09 - rejeitar encerramento em estacao lotada")
+    void VIA_09_rejeitarEncerramentoEmEstacaoLotada() {
+        Viagem viagem = novaViagem();
+        Estacao chegada = novaEstacao();
+        chegada.estacionarVeiculo(new BicicletaMecanica("Outra"));
+
+        assertThrows(IndexOutOfBoundsException.class, () -> viagem.encerrarViagem(chegada));
+        assertTrue(viagem.isEmAndamento());
+        assertEquals(StatusVeiculo.EM_USO, viagem.getVeiculo().getStatus());
+    }
+
+    @Test
+    @DisplayName("VIA-10 - rejeitar encerramento de viagem ja encerrada")
+    void VIA_10_rejeitarEncerramentoDeViagemJaEncerrada() {
+        Viagem viagem = novaViagem();
+        viagem.encerrarViagem(novaEstacao());
+
+        assertThrows(IllegalArgumentException.class, () -> viagem.encerrarViagem(novaEstacao()));
+    }
+
+    @Test
+    @DisplayName("VIA-11 - rejeitar calculo de duracao durante viagem")
+    void VIA_11_rejeitarCalculoDeDuracaoDuranteViagem() {
+        Viagem viagem = novaViagem();
+
+        assertThrows(IllegalStateException.class, viagem::calcularDuracao);
+    }
+
+    @Test
+    @DisplayName("VIA-12 - calcular duracao apos encerrar viagem")
+    void VIA_12_calcularDuracaoAposEncerrarViagem() {
+        Viagem viagem = novaViagem();
+        viagem.encerrarViagem(novaEstacao());
+
+        assertTrue(viagem.calcularDuracao() >= 0);
+    }
+
+    @Test
+    @DisplayName("VIA-13 - rejeitar consulta de valor durante viagem")
+    void VIA_13_rejeitarConsultaDeValorDuranteViagem() {
+        Viagem viagem = novaViagem();
+
+        assertThrows(IllegalStateException.class, viagem::getValorTotal);
+    }
+
+    @Test
+    @DisplayName("VIA-14 - debitar valor calculado ao encerrar viagem")
+    void VIA_14_debitarValorCalculadoAoEncerrarViagem() {
+        Viagem viagem = novaViagem();
+        double saldoInicial = viagem.getUsuario().getCarteira().getSaldo();
+
+        viagem.encerrarViagem(novaEstacao());
+
+        assertTrue(viagem.getValorTotal() >= 1.00);
+        assertEquals(saldoInicial - viagem.getValorTotal(),
+                viagem.getUsuario().getCarteira().getSaldo(), 0.001);
+    }
+
+    @Test
+    @DisplayName("VIA-15 - nao reduzir contador de viagens")
+    void VIA_15_naoReduzirContadorDeViagens() {
+        int contadorAtual = Viagem.getContadorViagem();
+
+        Viagem.atualizarContador(contadorAtual - 1);
+
+        assertEquals(contadorAtual, Viagem.getContadorViagem());
+    }
+
+    @Test
+    @DisplayName("VIA-16 - integrar plano avulso com bicicleta mecanica")
+    void VIA_16_integrarPlanoAvulsoComBicicletaMecanica() {
+        Usuario usuario = usuarioComPlano("Carla", new PlanoAvulso());
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+
+        assertViagemIntegraPlano(usuario, veiculo);
+    }
+
+    @Test
+    @DisplayName("VIA-17 - integrar plano universitario com bicicleta eletrica")
+    void VIA_17_integrarPlanoUniversitarioComBicicletaEletrica() {
+        Usuario usuario = usuarioComPlano("Ana", new PlanoUniversitario());
+        BicicletaEletrica veiculo = new BicicletaEletrica("Eletrica urbana");
+        veiculo.consumirBateria(20);
+
+        assertEquals(80, veiculo.getCargaBateria());
+        assertViagemIntegraPlano(usuario, veiculo);
+    }
+
+    @Test
+    @DisplayName("VIA-18 - integrar plano mensal com patinete eletrico")
+    void VIA_18_integrarPlanoMensalComPatineteEletrico() {
+        Usuario usuario = usuarioComPlano("Bruno", new PlanoMensal());
+        PatineteEletrico veiculo = new PatineteEletrico("Urbano");
+        veiculo.consumirBateria(20);
+
+        assertEquals(60, veiculo.getCargaBateria());
+        assertViagemIntegraPlano(usuario, veiculo);
+    }
+
+    @Test
+    @DisplayName("VIA-19 - integrar plano universitario com patinete eletrico")
+    void VIA_19_integrarPlanoUniversitarioComPatineteEletrico() {
+        Usuario usuario = usuarioComPlano("Diego", new PlanoUniversitario());
+        PatineteEletrico veiculo = new PatineteEletrico("Urbano");
+
+        assertViagemIntegraPlano(usuario, veiculo);
+    }
+
+    @Test
+    @DisplayName("VIA-20 - integrar plano mensal com bicicleta mecanica")
+    void VIA_20_integrarPlanoMensalComBicicletaMecanica() {
+        Usuario usuario = usuarioComPlano("Eva", new PlanoMensal());
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+
+        assertViagemIntegraPlano(usuario, veiculo);
+    }
+
+    private static Usuario novoUsuario() {
+        return usuarioComPlano("Ana Silva", new PlanoAvulso());
+    }
+
+    private static Usuario usuarioComPlano(String nome, Plano plano) {
+        Usuario usuario = new Usuario("12345678900", nome, "ana@example.com",
+                "11999999999", plano);
+        usuario.getCarteira().recarregar(100.00);
+        return usuario;
+    }
+
+    private static Estacao novaEstacao() {
+        return new Estacao("Central", 1, "12345678",
+                "Rua A", "10", "Centro", "Cidade", "SC");
+    }
+
+    private static BicicletaMecanica novaBicicletaEstacionada(Estacao estacao) {
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        estacao.estacionarVeiculo(veiculo);
+        return veiculo;
+    }
+
+    private static Viagem novaViagem() {
+        Usuario usuario = novoUsuario();
+        Estacao partida = novaEstacao();
+        BicicletaMecanica veiculo = novaBicicletaEstacionada(partida);
+        return new Viagem(usuario, veiculo, partida);
+    }
+
+    private static void assertViagemIntegraPlano(Usuario usuario, Veiculo veiculo) {
+        Estacao partida = novaEstacao();
+        partida.estacionarVeiculo(veiculo);
+        double saldoInicial = usuario.getCarteira().getSaldo();
+        int cargaInicial = veiculo instanceof Eletrico
+                ? ((Eletrico) veiculo).getCargaBateria()
+                : -1;
+        Viagem viagem = new Viagem(usuario, veiculo, partida);
+
+        assertTrue(viagem.encerrarViagem(novaEstacao()));
+
+        long minutos = viagem.calcularDuracao();
+        double valorEsperado = Math.round(
+                usuario.getPlano().calcularViagem(veiculo, minutos) * 100.0) / 100.0;
+        assertEquals(valorEsperado, viagem.getValorTotal(), 0.001);
+        assertEquals(saldoInicial - viagem.getValorTotal(),
+                usuario.getCarteira().getSaldo(), 0.001);
+
+        if (veiculo instanceof Eletrico) {
+            Eletrico eletrico = (Eletrico) veiculo;
+            int cargaEsperada = (int) Math.max(0,
+                    cargaInicial - minutos * eletrico.consumoPorMinuto());
+            assertEquals(cargaEsperada, eletrico.getCargaBateria());
+        }
+    }
+}
