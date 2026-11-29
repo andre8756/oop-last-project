@@ -24,8 +24,8 @@ public class Viagem implements Serializable {
 
     Viagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida){
 
-        if(usuario == null){
-            throw new IllegalArgumentException("Usuário não pode ser null para inicar uma viagem.");
+        if(usuario == null || !usuario.isContaAtiva()){
+            throw new IllegalArgumentException("Usuário não pode estar inativo para inicar uma viagem.");
         }
 
         if(veiculo == null){
