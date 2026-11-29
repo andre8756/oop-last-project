@@ -1,4 +1,6 @@
-import Enums.StatusVeiculo;
+package model;
+
+import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -341,6 +343,54 @@ class UsuarioTest {
 
         assertEquals(1, usuario.getViagens().size());
         assertTrue(usuario.possuiViagemEmAndamento());
+    }
+
+    @Test
+    @DisplayName("USU-32 - retornar extrato vazio sem viagens")
+    void USU_32_retornarExtratoVazioSemViagens() {
+        Usuario usuario = novoUsuario(5.00);
+
+        assertTrue(usuario.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("USU-33 - incluir viagem em andamento no extrato")
+    void USU_33_incluirViagemEmAndamentoNoExtrato() {
+        Usuario usuario = novoUsuario(5.00);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+        usuario.iniciarViagem(veiculo, partida);
+
+        String linhaExtrato = usuario.gerarExtrato().get(0);
+
+        assertTrue(linhaExtrato.contains("Veículo: Urbana"));
+        assertTrue(linhaExtrato.contains("Partida: Central"));
+        assertTrue(linhaExtrato.contains("Fim: Em andamento"));
+        assertTrue(linhaExtrato.contains("Chegada: Em andamento"));
+        assertTrue(linhaExtrato.contains("Duração: Em andamento"));
+        assertTrue(linhaExtrato.contains("Valor total: Em andamento"));
+    }
+
+    @Test
+    @DisplayName("USU-34 - incluir dados da viagem encerrada no extrato")
+    void USU_34_incluirDadosDaViagemEncerradaNoExtrato() {
+        Usuario usuario = novoUsuario(5.00);
+        Estacao partida = novaEstacao(1);
+        Estacao chegada = new Estacao("Destino", 1, "87654321",
+                "Rua B", "20", "Bairro", "Cidade", "SC");
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+        usuario.iniciarViagem(veiculo, partida);
+        Viagem viagem = usuario.getViagemEmAndamento();
+        viagem.encerrarViagem(chegada);
+
+        String linhaExtrato = usuario.gerarExtrato().get(0);
+
+        assertFalse(linhaExtrato.contains("Fim: Em andamento"));
+        assertTrue(linhaExtrato.contains("Chegada: Destino"));
+        assertTrue(linhaExtrato.contains("Duração: " + viagem.calcularDuracao() + " minutos"));
+        assertTrue(linhaExtrato.contains("Valor total: " + viagem.getValorTotal()));
     }
 
     private static Usuario novoUsuario(double saldo) {

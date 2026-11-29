@@ -1,4 +1,6 @@
-import Enums.StatusVeiculo;
+package model;
+
+import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +23,7 @@ class PlataformaTest {
         assertTrue(plataforma.cadastrarVeiculo(veiculo, estacao));
         assertSame(veiculo, plataforma.buscarVeiculoPorId(veiculo.getCodigo()));
         assertTrue(estacao.possuiVeiculo(veiculo.getCodigo()));
-        assertSame(estacao, plataforma.getEstacaos().get(0));
+        assertSame(estacao, plataforma.getEstacoes().get(0));
     }
 
     @Test
@@ -213,7 +215,7 @@ class PlataformaTest {
 
         assertTrue(plataforma.cadastrarEstacao(estacao));
         assertFalse(plataforma.cadastrarEstacao(estacao));
-        assertSame(estacao, plataforma.getEstacaos().get(0));
+        assertSame(estacao, plataforma.getEstacoes().get(0));
     }
 
     @Test
@@ -236,7 +238,7 @@ class PlataformaTest {
 
         assertTrue(plataforma.removerEstacao(vazia));
         assertFalse(plataforma.removerEstacao(ocupada));
-        assertEquals(1, plataforma.getEstacaos().size());
+        assertEquals(1, plataforma.getEstacoes().size());
     }
 
     @Test
@@ -254,9 +256,9 @@ class PlataformaTest {
         Plataforma plataforma = new Plataforma();
         plataforma.cadastrarEstacao(novaEstacao(1));
 
-        plataforma.getEstacaos().clear();
+        plataforma.getEstacoes().clear();
 
-        assertEquals(1, plataforma.getEstacaos().size());
+        assertEquals(1, plataforma.getEstacoes().size());
     }
 
     @Test
@@ -414,6 +416,138 @@ class PlataformaTest {
         plataforma.cadastrarEstacao(chegada);
 
         assertThrows(IllegalStateException.class, () -> plataforma.encerrarViagem(usuario, chegada));
+    }
+
+    @Test
+    @DisplayName("PLT-37 - enviar veiculo cadastrado para manutencao")
+    void PLT_37_enviarVeiculoCadastradoParaManutencao() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+
+        assertTrue(plataforma.enviarVeiculoParaManutencao(veiculo));
+        assertEquals(StatusVeiculo.EM_MANUTENCAO, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("PLT-38 - rejeitar veiculo nulo para manutencao")
+    void PLT_38_rejeitarVeiculoNuloParaManutencao() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.enviarVeiculoParaManutencao(null));
+    }
+
+    @Test
+    @DisplayName("PLT-39 - recusar manutencao de veiculo nao cadastrado")
+    void PLT_39_recusarManutencaoDeVeiculoNaoCadastrado() {
+        Plataforma plataforma = new Plataforma();
+        BicicletaMecanica veiculo = novaBicicleta();
+
+        assertFalse(plataforma.enviarVeiculoParaManutencao(veiculo));
+        assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("PLT-40 - recusar manutencao de veiculo ja em manutencao")
+    void PLT_40_recusarManutencaoDeVeiculoJaEmManutencao() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+        veiculo.enviarManutencao();
+
+        assertFalse(plataforma.enviarVeiculoParaManutencao(veiculo));
+        assertEquals(StatusVeiculo.EM_MANUTENCAO, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("PLT-41 - rejeitar manutencao de veiculo em uso")
+    void PLT_41_rejeitarManutencaoDeVeiculoEmUso() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+        plataforma.iniciarViagem(usuario, veiculo, estacao);
+
+        assertThrows(IllegalStateException.class,
+                () -> plataforma.enviarVeiculoParaManutencao(veiculo));
+    }
+
+    @Test
+    @DisplayName("PLT-42 - recarregar veiculo eletrico cadastrado")
+    void PLT_42_recarregarVeiculoEletricoCadastrado() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        BicicletaEletrica veiculo = new BicicletaEletrica("Eletrica urbana");
+        veiculo.consumirBateria(20);
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+
+        assertTrue(plataforma.recarregarVeiculo(veiculo));
+        assertEquals(100, veiculo.getCargaBateria());
+    }
+
+    @Test
+    @DisplayName("PLT-43 - rejeitar veiculo nulo para recarga")
+    void PLT_43_rejeitarVeiculoNuloParaRecarga() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class, () -> plataforma.recarregarVeiculo(null));
+    }
+
+    @Test
+    @DisplayName("PLT-44 - recusar recarga de veiculo nao cadastrado")
+    void PLT_44_recusarRecargaDeVeiculoNaoCadastrado() {
+        Plataforma plataforma = new Plataforma();
+        BicicletaEletrica veiculo = new BicicletaEletrica("Eletrica urbana");
+        veiculo.consumirBateria(20);
+
+        assertFalse(plataforma.recarregarVeiculo(veiculo));
+        assertEquals(80, veiculo.getCargaBateria());
+    }
+
+    @Test
+    @DisplayName("PLT-45 - recusar recarga de veiculo mecanico")
+    void PLT_45_recusarRecargaDeVeiculoMecanico() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+
+        assertFalse(plataforma.recarregarVeiculo(veiculo));
+    }
+
+    @Test
+    @DisplayName("PLT-46 - rejeitar recarga de veiculo em uso")
+    void PLT_46_rejeitarRecargaDeVeiculoEmUso() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao estacao = novaEstacao(1);
+        BicicletaEletrica veiculo = new BicicletaEletrica("Eletrica urbana");
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+        plataforma.iniciarViagem(usuario, veiculo, estacao);
+
+        assertThrows(IllegalStateException.class, () -> plataforma.recarregarVeiculo(veiculo));
+    }
+
+    @Test
+    @DisplayName("PLT-47 - preservar veiculo com viagem em andamento")
+    void PLT_47_preservarVeiculoComViagemEmAndamento() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+        plataforma.iniciarViagem(usuario, veiculo, estacao);
+
+        assertFalse(plataforma.removerVeiculo(veiculo));
+        assertSame(veiculo, plataforma.buscarVeiculoPorId(veiculo.getCodigo()));
+        assertEquals(StatusVeiculo.EM_USO, veiculo.getStatus());
     }
 
     private static Plataforma plataformaComPlanoAvulso() {

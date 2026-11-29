@@ -1,5 +1,9 @@
+package model;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -115,5 +119,44 @@ class CarteiraTest {
 
         assertTrue(debitada);
         assertEquals(-3.00, carteira.getSaldo(), 0.001);
+    }
+
+    @Test
+    @DisplayName("CAR-13 - retornar extrato vazio sem operacoes")
+    void CAR_13_retornarExtratoVazioSemOperacoes() {
+        Carteira carteira = new Carteira();
+
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-14 - formatar operacao de entrada no extrato")
+    void CAR_14_formatarOperacaoDeEntradaNoExtrato() {
+        Carteira carteira = new Carteira(10.00);
+        carteira.recarregar(5.50);
+
+        List<String> extrato = carteira.gerarExtrato();
+
+        assertEquals(1, extrato.size());
+        assertTrue(extrato.get(0).matches(
+                "1- ID: [0-9a-fA-F-]{36} - Data: \\d{2}/\\d{2}/\\d{4}"
+                        + " - Hora: \\d{2}:\\d{2} - Tipo: Entrada"
+                        + " - Valor: 5.5 - Valor após: 15.5"));
+    }
+
+    @Test
+    @DisplayName("CAR-15 - listar entradas e saidas em ordem")
+    void CAR_15_listarEntradasESaidasEmOrdem() {
+        Carteira carteira = new Carteira(10.00);
+        carteira.recarregar(2.00);
+        carteira.debitar(3.00);
+
+        List<String> extrato = carteira.gerarExtrato();
+
+        assertEquals(2, extrato.size());
+        assertTrue(extrato.get(0).startsWith("1- ID: "));
+        assertTrue(extrato.get(0).contains(" - Tipo: Entrada - Valor: 2.0 - Valor após: 12.0"));
+        assertTrue(extrato.get(1).startsWith("2- ID: "));
+        assertTrue(extrato.get(1).contains(" - Tipo: Saída - Valor: 3.0 - Valor após: 9.0"));
     }
 }

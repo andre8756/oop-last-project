@@ -1,4 +1,6 @@
-import Enums.StatusVeiculo;
+package model;
+
+import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
