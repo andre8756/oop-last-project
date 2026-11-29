@@ -1,3 +1,5 @@
+import Enums.StatusVeiculo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -5,8 +7,8 @@ public class Plataforma {
 
     private ArrayList<Veiculo> veiculos;
     private ArrayList<Usuario> usuarios;
-    private ArrayList<Estacao> estacoes = new ArrayList<>();
-    private ArrayList<Plano> planos = new ArrayList<>();
+    private ArrayList<Estacao> estacoes;
+    private ArrayList<Plano> planos;
 
     Plataforma(){
         veiculos = new ArrayList<>();
@@ -14,6 +16,8 @@ public class Plataforma {
         estacoes = new ArrayList<>();
         planos = new ArrayList<>();
     }
+
+    // ======================= VEICULOS =======================
 
     public boolean cadastrarVeiculo(Veiculo veiculo, Estacao estacao) {
         if (veiculo == null) {
@@ -43,6 +47,29 @@ public class Plataforma {
         return true;
     }
 
+    public boolean removerVeiculo(Veiculo veiculo) {
+        if (veiculo == null) {
+            return false;
+        }
+
+        Veiculo cadastrado = buscarVeiculoPorId(veiculo.getCodigo());
+        if (cadastrado == null || cadastrado != veiculo
+                || veiculo.getStatus() == StatusVeiculo.EM_USO) {
+            return false;
+        }
+
+        for (Estacao estacao : estacoes) {
+            if (estacao.possuiVeiculo(veiculo.getCodigo())) {
+                if (!estacao.removerVeiculo(veiculo)) {
+                    return false;
+                }
+                break;
+            }
+        }
+
+        return veiculos.remove(veiculo);
+    }
+
     public Veiculo buscarVeiculoPorId(int codigo) {
         for (Veiculo veiculo : veiculos) {
             if (veiculo.getCodigo() == codigo) {
@@ -52,8 +79,8 @@ public class Plataforma {
         return null;
     }
 
-    public List getVeiculos(){
-        return List.copyOf(veiculos);
+    public ArrayList <Veiculo> getVeiculos(){
+        return new ArrayList<>(veiculos);
     }
 
     // ======================= USUARIOS =======================
@@ -67,7 +94,13 @@ public class Plataforma {
             return false;
         }
 
-        return usuarios.add(usuario);
+        for(Plano plan : planos){
+            if(usuario.getPlano() == plan){
+                return usuarios.add(usuario);
+            }
+        }
+
+        return false;
     }
 
     public boolean removerUsuario(Usuario usuario) {
@@ -99,8 +132,8 @@ public class Plataforma {
     }
 
 
-    public List getUsuarios(){
-        return List.copyOf(usuarios);
+    public ArrayList <Usuario> getUsuarios(){
+        return new ArrayList<>(usuarios);
     }
 
     public boolean cadastrarEstacao(Estacao estacao) {
@@ -186,9 +219,8 @@ public class Plataforma {
         return null;
     }
 
-
-    public List <Plano> getPlanos(){
-        return List.copyOf(planos);
+    public ArrayList <Plano> getPlanos(){
+        return new ArrayList<>(planos);
     }
 
     // ======================= VIAGENS =======================

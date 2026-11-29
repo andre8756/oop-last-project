@@ -67,8 +67,6 @@ public class Estacao implements Serializable {
             return false;
         }
 
-
-
         veiculo.utilizarVeiculo();
         frota.remove(veiculo);
 

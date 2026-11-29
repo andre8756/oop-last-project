@@ -17,7 +17,7 @@ public class Usuario implements Serializable {
         if (plano == null) {
             throw new IllegalArgumentException("Erro: Plano não pode ser nulo");
         }
-        if (cpf == null) {
+        if (cpf == null || cpf.isBlank()) {
             throw new IllegalArgumentException("Erro: CPF não pode ser nulo");
         }
         if (nome == null || nome.isBlank()) {
