@@ -22,6 +22,7 @@ class UsuarioTest {
         assertSame(plano, usuario.getPlano());
         assertEquals(0.0, usuario.getCarteira().getSaldo(), 0.001);
         assertTrue(usuario.getViagens().isEmpty());
+        assertTrue(usuario.isContaAtiva());
     }
 
     @Test
@@ -36,6 +37,13 @@ class UsuarioTest {
     void USU_03_rejeitarCpfNulo() {
         assertThrows(IllegalArgumentException.class,
                 () -> new Usuario(null, "Ana Silva", "ana@example.com", "11999999999", new PlanoAvulso()));
+    }
+
+    @Test
+    @DisplayName("USU-25 - rejeitar CPF em branco")
+    void USU_25_rejeitarCpfEmBranco() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Usuario(" ", "Ana Silva", "ana@example.com", "11999999999", new PlanoAvulso()));
     }
 
     @Test
@@ -220,6 +228,22 @@ class UsuarioTest {
     }
 
     @Test
+    @DisplayName("USU-31 - permitir viagem com carga eletrica minima exata")
+    void USU_31_permitirViagemComCargaEletricaMinimaExata() {
+        Usuario usuario = novoUsuario(5.00);
+        Estacao partida = novaEstacao(1);
+        BicicletaEletrica veiculo = new BicicletaEletrica("Eletrica urbana");
+        veiculo.consumirBateria(80);
+        partida.estacionarVeiculo(veiculo);
+
+        boolean iniciada = usuario.iniciarViagem(veiculo, partida);
+
+        assertTrue(iniciada);
+        assertEquals(20, veiculo.getCargaBateria());
+        assertEquals(StatusVeiculo.EM_USO, veiculo.getStatus());
+    }
+
+    @Test
     @DisplayName("USU-21 - exigir veiculo presente na estacao de partida")
     void USU_21_exigirVeiculoPresenteNaEstacaoDePartida() {
         Usuario usuario = novoUsuario(5.00);
@@ -256,6 +280,67 @@ class UsuarioTest {
         Usuario usuario = novoUsuario(0.00);
 
         assertThrows(IllegalArgumentException.class, () -> usuario.addViagem(null));
+    }
+
+    @Test
+    @DisplayName("USU-26 - rejeitar troca de plano com conta inativa")
+    void USU_26_rejeitarTrocaDePlanoComContaInativa() {
+        Usuario usuario = novoUsuario(40.00);
+        Plano planoAtual = usuario.getPlano();
+        usuario.setContaAtiva(false);
+
+        assertThrows(IllegalArgumentException.class, () -> usuario.mudarPlano(new PlanoMensal()));
+        assertSame(planoAtual, usuario.getPlano());
+        assertEquals(40.00, usuario.getCarteira().getSaldo(), 0.001);
+    }
+
+    @Test
+    @DisplayName("USU-27 - rejeitar inicio de viagem com conta inativa")
+    void USU_27_rejeitarInicioDeViagemComContaInativa() {
+        Usuario usuario = novoUsuario(5.00);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+        usuario.setContaAtiva(false);
+
+        assertThrows(IllegalArgumentException.class, () -> usuario.iniciarViagem(veiculo, partida));
+        assertTrue(usuario.getViagens().isEmpty());
+        assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("USU-28 - obter viagem em andamento")
+    void USU_28_obterViagemEmAndamento() {
+        Usuario usuario = novoUsuario(5.00);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+        usuario.iniciarViagem(veiculo, partida);
+
+        assertSame(usuario.getViagens().get(0), usuario.getViagemEmAndamento());
+    }
+
+    @Test
+    @DisplayName("USU-29 - retornar nulo sem viagem em andamento")
+    void USU_29_retornarNuloSemViagemEmAndamento() {
+        Usuario usuario = novoUsuario(5.00);
+
+        assertNull(usuario.getViagemEmAndamento());
+    }
+
+    @Test
+    @DisplayName("USU-30 - proteger lista interna de viagens")
+    void USU_30_protegerListaInternaDeViagens() {
+        Usuario usuario = novoUsuario(5.00);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        partida.estacionarVeiculo(veiculo);
+        usuario.iniciarViagem(veiculo, partida);
+
+        usuario.getViagens().clear();
+
+        assertEquals(1, usuario.getViagens().size());
+        assertTrue(usuario.possuiViagemEmAndamento());
     }
 
     private static Usuario novoUsuario(double saldo) {

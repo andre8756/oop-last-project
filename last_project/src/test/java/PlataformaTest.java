@@ -1,0 +1,450 @@
+import Enums.StatusVeiculo;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PlataformaTest {
+
+    @Test
+    @DisplayName("PLT-01 - cadastrar veiculo e sua estacao")
+    void PLT_01_cadastrarVeiculoESuaEstacao() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+
+        assertTrue(plataforma.cadastrarVeiculo(veiculo, estacao));
+        assertSame(veiculo, plataforma.buscarVeiculoPorId(veiculo.getCodigo()));
+        assertTrue(estacao.possuiVeiculo(veiculo.getCodigo()));
+        assertSame(estacao, plataforma.getEstacaos().get(0));
+    }
+
+    @Test
+    @DisplayName("PLT-02 - rejeitar veiculo nulo no cadastro")
+    void PLT_02_rejeitarVeiculoNuloNoCadastro() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.cadastrarVeiculo(null, novaEstacao(1)));
+    }
+
+    @Test
+    @DisplayName("PLT-03 - rejeitar estacao nula no cadastro de veiculo")
+    void PLT_03_rejeitarEstacaoNulaNoCadastroDeVeiculo() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.cadastrarVeiculo(novaBicicleta(), null));
+    }
+
+    @Test
+    @DisplayName("PLT-04 - nao cadastrar veiculo em estacao lotada")
+    void PLT_04_naoCadastrarVeiculoEmEstacaoLotada() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        estacao.estacionarVeiculo(novaBicicleta());
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana 2");
+
+        assertFalse(plataforma.cadastrarVeiculo(veiculo, estacao));
+        assertNull(plataforma.buscarVeiculoPorId(veiculo.getCodigo()));
+    }
+
+    @Test
+    @DisplayName("PLT-05 - remover veiculo cadastrado")
+    void PLT_05_removerVeiculoCadastrado() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, estacao);
+
+        assertTrue(plataforma.removerVeiculo(veiculo));
+        assertNull(plataforma.buscarVeiculoPorId(veiculo.getCodigo()));
+        assertFalse(estacao.possuiVeiculo(veiculo.getCodigo()));
+    }
+
+    @Test
+    @DisplayName("PLT-06 - retornar falso ao remover veiculo nulo ou nao cadastrado")
+    void PLT_06_retornarFalsoAoRemoverVeiculoNuloOuNaoCadastrado() {
+        Plataforma plataforma = new Plataforma();
+
+        assertFalse(plataforma.removerVeiculo(null));
+        assertFalse(plataforma.removerVeiculo(novaBicicleta()));
+    }
+
+    @Test
+    @DisplayName("PLT-07 - retornar copia da lista de veiculos")
+    void PLT_07_retornarCopiaDaListaDeVeiculos() {
+        Plataforma plataforma = new Plataforma();
+        plataforma.cadastrarVeiculo(novaBicicleta(), novaEstacao(1));
+
+        plataforma.getVeiculos().clear();
+
+        assertEquals(1, plataforma.getVeiculos().size());
+    }
+
+    @Test
+    @DisplayName("PLT-08 - cadastrar usuario com plano registrado")
+    void PLT_08_cadastrarUsuarioComPlanoRegistrado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+
+        assertTrue(plataforma.cadastrarUsuario(usuario));
+        assertSame(usuario, plataforma.buscarUsuarioPorCpf(usuario.getCpf()));
+    }
+
+    @Test
+    @DisplayName("PLT-09 - rejeitar usuario nulo no cadastro")
+    void PLT_09_rejeitarUsuarioNuloNoCadastro() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+
+        assertThrows(IllegalArgumentException.class, () -> plataforma.cadastrarUsuario(null));
+    }
+
+    @Test
+    @DisplayName("PLT-10 - rejeitar CPF duplicado")
+    void PLT_10_rejeitarCpfDuplicado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        plataforma.cadastrarUsuario(novoUsuario("12345678900", new PlanoAvulso()));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.cadastrarUsuario(novoUsuario("12345678900", new PlanoAvulso())));
+    }
+
+    @Test
+    @DisplayName("PLT-11 - recusar usuario com plano nao cadastrado")
+    void PLT_11_recusarUsuarioComPlanoNaoCadastrado() {
+        Plataforma plataforma = new Plataforma();
+
+        assertFalse(plataforma.cadastrarUsuario(novoUsuario("12345678900", new PlanoAvulso())));
+    }
+
+    @Test
+    @DisplayName("PLT-12 - desativar usuario cadastrado")
+    void PLT_12_desativarUsuarioCadastrado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+
+        assertTrue(plataforma.removerUsuario(usuario));
+        assertFalse(usuario.isContaAtiva());
+    }
+
+    @Test
+    @DisplayName("PLT-13 - nao desativar usuario com viagem em andamento")
+    void PLT_13_naoDesativarUsuarioComViagemEmAndamento() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, partida);
+        plataforma.iniciarViagem(usuario, veiculo, partida);
+
+        assertFalse(plataforma.removerUsuario(usuario));
+        assertTrue(usuario.isContaAtiva());
+    }
+
+    @Test
+    @DisplayName("PLT-14 - buscar usuario por CPF")
+    void PLT_14_buscarUsuarioPorCpf() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+
+        assertSame(usuario, plataforma.buscarUsuarioPorCpf(usuario.getCpf()));
+        assertNull(plataforma.buscarUsuarioPorCpf("00000000000"));
+    }
+
+    @Test
+    @DisplayName("PLT-15 - rejeitar CPF de busca nulo ou vazio")
+    void PLT_15_rejeitarCpfDeBuscaNuloOuVazio() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class, () -> plataforma.buscarUsuarioPorCpf(null));
+        assertThrows(IllegalArgumentException.class, () -> plataforma.buscarUsuarioPorCpf(" "));
+    }
+
+    @Test
+    @DisplayName("PLT-16 - reativar usuario desativado")
+    void PLT_16_reativarUsuarioDesativado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        plataforma.removerUsuario(usuario);
+
+        plataforma.reativarUsuario(usuario);
+
+        assertTrue(usuario.isContaAtiva());
+    }
+
+    @Test
+    @DisplayName("PLT-17 - rejeitar reativacao de usuario ativo ou nao cadastrado")
+    void PLT_17_rejeitarReativacaoDeUsuarioAtivoOuNaoCadastrado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario ativo = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(ativo);
+
+        assertThrows(IllegalStateException.class, () -> plataforma.reativarUsuario(ativo));
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.reativarUsuario(novoUsuario("00000000000", new PlanoAvulso())));
+    }
+
+    @Test
+    @DisplayName("PLT-18 - retornar copia da lista de usuarios")
+    void PLT_18_retornarCopiaDaListaDeUsuarios() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        plataforma.cadastrarUsuario(novoUsuario("12345678900", new PlanoAvulso()));
+
+        plataforma.getUsuarios().clear();
+
+        assertEquals(1, plataforma.getUsuarios().size());
+    }
+
+    @Test
+    @DisplayName("PLT-19 - cadastrar estacao e rejeitar duplicata")
+    void PLT_19_cadastrarEstacaoERejeitarDuplicata() {
+        Plataforma plataforma = new Plataforma();
+        Estacao estacao = novaEstacao(1);
+
+        assertTrue(plataforma.cadastrarEstacao(estacao));
+        assertFalse(plataforma.cadastrarEstacao(estacao));
+        assertSame(estacao, plataforma.getEstacaos().get(0));
+    }
+
+    @Test
+    @DisplayName("PLT-20 - rejeitar estacao nula")
+    void PLT_20_rejeitarEstacaoNula() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class, () -> plataforma.cadastrarEstacao(null));
+    }
+
+    @Test
+    @DisplayName("PLT-21 - remover estacao vazia e preservar estacao ocupada")
+    void PLT_21_removerEstacaoVaziaEPreservarOcupada() {
+        Plataforma plataforma = new Plataforma();
+        Estacao vazia = novaEstacao(1);
+        Estacao ocupada = novaEstacao(1);
+        ocupada.estacionarVeiculo(novaBicicleta());
+        plataforma.cadastrarEstacao(vazia);
+        plataforma.cadastrarEstacao(ocupada);
+
+        assertTrue(plataforma.removerEstacao(vazia));
+        assertFalse(plataforma.removerEstacao(ocupada));
+        assertEquals(1, plataforma.getEstacaos().size());
+    }
+
+    @Test
+    @DisplayName("PLT-22 - retornar falso ao remover estacao nula ou ausente")
+    void PLT_22_retornarFalsoAoRemoverEstacaoNulaOuAusente() {
+        Plataforma plataforma = new Plataforma();
+
+        assertFalse(plataforma.removerEstacao(null));
+        assertFalse(plataforma.removerEstacao(novaEstacao(1)));
+    }
+
+    @Test
+    @DisplayName("PLT-23 - retornar copia da lista de estacoes")
+    void PLT_23_retornarCopiaDaListaDeEstacoes() {
+        Plataforma plataforma = new Plataforma();
+        plataforma.cadastrarEstacao(novaEstacao(1));
+
+        plataforma.getEstacaos().clear();
+
+        assertEquals(1, plataforma.getEstacaos().size());
+    }
+
+    @Test
+    @DisplayName("PLT-24 - cadastrar plano e rejeitar nome duplicado")
+    void PLT_24_cadastrarPlanoERejeitarNomeDuplicado() {
+        Plataforma plataforma = new Plataforma();
+
+        assertTrue(plataforma.cadastrarPlano(new PlanoAvulso()));
+        assertFalse(plataforma.cadastrarPlano(new PlanoTeste("avulso", 10.00)));
+        assertEquals(1, plataforma.getPlanos().size());
+    }
+
+    @Test
+    @DisplayName("PLT-25 - rejeitar plano nulo")
+    void PLT_25_rejeitarPlanoNulo() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class, () -> plataforma.cadastrarPlano(null));
+    }
+
+    @Test
+    @DisplayName("PLT-26 - remover plano nao associado a usuario")
+    void PLT_26_removerPlanoNaoAssociadoAUsuario() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Plano plano = plataforma.getPlanos().get(0);
+
+        assertTrue(plataforma.removerPlano(plano));
+        assertTrue(plataforma.getPlanos().isEmpty());
+    }
+
+    @Test
+    @DisplayName("PLT-27 - preservar plano associado e rejeitar plano inexistente")
+    void PLT_27_preservarPlanoAssociadoERejeitarInexistente() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        plataforma.cadastrarUsuario(novoUsuario("12345678900", new PlanoAvulso()));
+
+        assertFalse(plataforma.removerPlano(new PlanoAvulso()));
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.removerPlano(new PlanoMensal()));
+    }
+
+    @Test
+    @DisplayName("PLT-28 - retornar copia da lista de planos")
+    void PLT_28_retornarCopiaDaListaDePlanos() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+
+        plataforma.getPlanos().clear();
+
+        assertEquals(1, plataforma.getPlanos().size());
+    }
+
+    @Test
+    @DisplayName("PLT-29 - iniciar viagem com entidades cadastradas")
+    void PLT_29_iniciarViagemComEntidadesCadastradas() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, partida);
+
+        assertTrue(plataforma.iniciarViagem(usuario, veiculo, partida));
+        assertEquals(StatusVeiculo.EM_USO, veiculo.getStatus());
+        assertTrue(usuario.possuiViagemEmAndamento());
+    }
+
+    @Test
+    @DisplayName("PLT-30 - rejeitar argumentos nulos ao iniciar viagem")
+    void PLT_30_rejeitarArgumentosNulosAoIniciarViagem() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.iniciarViagem(null, novaBicicleta(), novaEstacao(1)));
+    }
+
+    @Test
+    @DisplayName("PLT-31 - rejeitar inicio de viagem com conta inativa")
+    void PLT_31_rejeitarInicioDeViagemComContaInativa() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        usuario.setContaAtiva(false);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, partida);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.iniciarViagem(usuario, veiculo, partida));
+    }
+
+    @Test
+    @DisplayName("PLT-32 - rejeitar estacao de partida nao cadastrada")
+    void PLT_32_rejeitarEstacaoDePartidaNaoCadastrada() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.iniciarViagem(usuario, novaBicicleta(), novaEstacao(1)));
+    }
+
+    @Test
+    @DisplayName("PLT-33 - retornar viagens dos usuarios cadastrados")
+    void PLT_33_retornarViagensDosUsuariosCadastrados() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao partida = novaEstacao(1);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, partida);
+        plataforma.iniciarViagem(usuario, veiculo, partida);
+
+        assertEquals(1, plataforma.getViagens().size());
+        assertSame(usuario.getViagens().get(0), plataforma.getViagens().get(0));
+    }
+
+    @Test
+    @DisplayName("PLT-34 - encerrar viagem em estacao cadastrada")
+    void PLT_34_encerrarViagemEmEstacaoCadastrada() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao partida = novaEstacao(1);
+        Estacao chegada = novaEstacao(1);
+        plataforma.cadastrarEstacao(chegada);
+        BicicletaMecanica veiculo = novaBicicleta();
+        plataforma.cadastrarVeiculo(veiculo, partida);
+        plataforma.iniciarViagem(usuario, veiculo, partida);
+
+        Viagem viagem = plataforma.encerrarViagem(usuario, chegada);
+
+        assertFalse(viagem.isEmAndamento());
+        assertSame(chegada, viagem.getEstacaoChegada());
+        assertEquals(1, chegada.getQuantidadeVeiculos());
+    }
+
+    @Test
+    @DisplayName("PLT-35 - rejeitar encerramento sem usuario ou estacao")
+    void PLT_35_rejeitarEncerramentoSemUsuarioOuEstacao() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.encerrarViagem(null, novaEstacao(1)));
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.encerrarViagem(novoUsuario("12345678900", new PlanoAvulso()), null));
+    }
+
+    @Test
+    @DisplayName("PLT-36 - rejeitar encerramento sem viagem ativa")
+    void PLT_36_rejeitarEncerramentoSemViagemAtiva() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678900", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+        Estacao chegada = novaEstacao(1);
+        plataforma.cadastrarEstacao(chegada);
+
+        assertThrows(IllegalStateException.class, () -> plataforma.encerrarViagem(usuario, chegada));
+    }
+
+    private static Plataforma plataformaComPlanoAvulso() {
+        Plataforma plataforma = new Plataforma();
+        plataforma.cadastrarPlano(new PlanoAvulso());
+        return plataforma;
+    }
+
+    private static Usuario novoUsuario(String cpf, Plano plano) {
+        Usuario usuario = new Usuario(cpf, "Ana Silva", "ana@example.com", "11999999999", plano);
+        usuario.getCarteira().recarregar(10.00);
+        return usuario;
+    }
+
+    private static Estacao novaEstacao(int quantidadeVagas) {
+        return new Estacao("Central", quantidadeVagas, "12345678",
+                "Rua A", "10", "Centro", "Cidade", "SC");
+    }
+
+    private static BicicletaMecanica novaBicicleta() {
+        return new BicicletaMecanica("Urbana");
+    }
+
+    private static class PlanoTeste extends Plano {
+        PlanoTeste(String nome, double valor) {
+            super(nome, valor);
+        }
+
+        @Override
+        public double calcularViagem(Veiculo veiculo, Long minutos) {
+            return 0.0;
+        }
+    }
+}

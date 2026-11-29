@@ -37,6 +37,17 @@ class PlanoAvulsoTest {
     }
 
     @Test
+    @DisplayName("AVU-08 - calcular exemplo da Carla")
+    void AVU_08_calcularExemploDaCarla() {
+        PlanoAvulso plano = new PlanoAvulso();
+        BicicletaMecanica bicicleta = new BicicletaMecanica("Urbana");
+
+        double valor = plano.calcularViagem(bicicleta, 12L);
+
+        assertEquals(2.80, valor, 0.001);
+    }
+
+    @Test
     @DisplayName("AVU-04 - aceitar nome e valor validos no plano base")
     void AVU_04_aceitarNomeEValorValidosNoPlanoBase() {
         PlanoTeste plano = new PlanoTeste("Personalizado", 12.50);

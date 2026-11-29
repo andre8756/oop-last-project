@@ -45,4 +45,26 @@ class PlanoUniversitarioTest {
 
         assertEquals(0.50, valor, 0.001);
     }
+
+    @Test
+    @DisplayName("UNI-05 - calcular exemplo da Ana")
+    void UNI_05_calcularExemploDaAna() {
+        PlanoUniversitario plano = new PlanoUniversitario();
+        BicicletaEletrica bicicleta = new BicicletaEletrica("Eletrica urbana");
+
+        double valor = plano.calcularViagem(bicicleta, 25L);
+
+        assertEquals(4.75, valor, 0.001);
+    }
+
+    @Test
+    @DisplayName("UNI-06 - calcular exemplo do Diego")
+    void UNI_06_calcularExemploDoDiego() {
+        PlanoUniversitario plano = new PlanoUniversitario();
+        PatineteEletrico patinete = new PatineteEletrico("Urbano");
+
+        double valor = plano.calcularViagem(patinete, 10L);
+
+        assertEquals(7.00, valor, 0.001);
+    }
 }

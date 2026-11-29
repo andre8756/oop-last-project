@@ -45,4 +45,26 @@ class PlanoMensalTest {
 
         assertEquals(0.15, valor, 0.001);
     }
+
+    @Test
+    @DisplayName("MEN-05 - calcular exemplo do Bruno")
+    void MEN_05_calcularExemploDoBruno() {
+        PlanoMensal plano = new PlanoMensal();
+        PatineteEletrico patinete = new PatineteEletrico("Urbano");
+
+        double valor = plano.calcularViagem(patinete, 20L);
+
+        assertEquals(2.00, valor, 0.001);
+    }
+
+    @Test
+    @DisplayName("MEN-06 - calcular exemplo da Eva")
+    void MEN_06_calcularExemploDaEva() {
+        PlanoMensal plano = new PlanoMensal();
+        BicicletaMecanica bicicleta = new BicicletaMecanica("Urbana");
+
+        double valor = plano.calcularViagem(bicicleta, 10L);
+
+        assertEquals(0.00, valor, 0.001);
+    }
 }

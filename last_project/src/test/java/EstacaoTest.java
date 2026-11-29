@@ -160,19 +160,20 @@ class EstacaoTest {
     }
 
     @Test
-    @DisplayName("EST-18 - retornar falso ao remover veiculo nulo")
-    void EST_18_retornarFalsoAoRemoverVeiculoNulo() {
+    @DisplayName("EST-18 - rejeitar remocao de veiculo nulo")
+    void EST_18_rejeitarRemocaoDeVeiculoNulo() {
         Estacao estacao = novaEstacao(1);
 
-        assertFalse(estacao.removerVeiculo((Veiculo) null));
+        assertThrows(IllegalArgumentException.class, () -> estacao.removerVeiculo((Veiculo) null));
     }
 
     @Test
-    @DisplayName("EST-19 - retornar falso ao remover veiculo ausente")
-    void EST_19_retornarFalsoAoRemoverVeiculoAusente() {
+    @DisplayName("EST-19 - rejeitar remocao de veiculo ausente")
+    void EST_19_rejeitarRemocaoDeVeiculoAusente() {
         Estacao estacao = novaEstacao(1);
 
-        assertFalse(estacao.removerVeiculo(new BicicletaMecanica("Urbana")));
+        assertThrows(IllegalArgumentException.class,
+                () -> estacao.removerVeiculo(new BicicletaMecanica("Urbana")));
     }
 
     @Test
@@ -187,11 +188,11 @@ class EstacaoTest {
     }
 
     @Test
-    @DisplayName("EST-21 - retornar falso ao remover codigo inexistente")
-    void EST_21_retornarFalsoAoRemoverCodigoInexistente() {
+    @DisplayName("EST-21 - rejeitar remocao de codigo inexistente")
+    void EST_21_rejeitarRemocaoDeCodigoInexistente() {
         Estacao estacao = novaEstacao(1);
 
-        assertFalse(estacao.removerVeiculo(Integer.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> estacao.removerVeiculo(Integer.MAX_VALUE));
     }
 
     @Test
@@ -233,6 +234,69 @@ class EstacaoTest {
         Estacao.atualizarContador(contadorAtual - 1);
 
         assertEquals(contadorAtual, Estacao.getContadorEstacao());
+    }
+
+    @Test
+    @DisplayName("EST-26 - desativar veiculo sem alterar seu status")
+    void EST_26_desativarVeiculoSemAlterarSeuStatus() {
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        estacao.estacionarVeiculo(veiculo);
+
+        assertTrue(estacao.desativarVeiculo(veiculo));
+        assertEquals(0, estacao.getQuantidadeVeiculos());
+        assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("EST-27 - desativar veiculo pelo codigo")
+    void EST_27_desativarVeiculoPeloCodigo() {
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        estacao.estacionarVeiculo(veiculo);
+
+        assertTrue(estacao.desativarVeiculo(veiculo.getCodigo()));
+        assertEquals(0, estacao.getQuantidadeVeiculos());
+        assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
+    }
+
+    @Test
+    @DisplayName("EST-28 - proteger frota interna da estacao")
+    void EST_28_protegerFrotaInternaDaEstacao() {
+        Estacao estacao = novaEstacao(1);
+        BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
+        estacao.estacionarVeiculo(veiculo);
+
+        estacao.getFrota().clear();
+
+        assertEquals(1, estacao.getQuantidadeVeiculos());
+        assertTrue(estacao.possuiVeiculo(veiculo.getCodigo()));
+    }
+
+    @Test
+    @DisplayName("EST-29 - rejeitar desativacao de veiculo nulo")
+    void EST_29_rejeitarDesativacaoDeVeiculoNulo() {
+        Estacao estacao = novaEstacao(1);
+
+        assertThrows(IllegalArgumentException.class, () -> estacao.desativarVeiculo((Veiculo) null));
+    }
+
+    @Test
+    @DisplayName("EST-30 - rejeitar desativacao de veiculo ausente")
+    void EST_30_rejeitarDesativacaoDeVeiculoAusente() {
+        Estacao estacao = novaEstacao(1);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estacao.desativarVeiculo(new BicicletaMecanica("Urbana")));
+    }
+
+    @Test
+    @DisplayName("EST-31 - rejeitar desativacao por codigo ausente")
+    void EST_31_rejeitarDesativacaoPorCodigoAusente() {
+        Estacao estacao = novaEstacao(1);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> estacao.desativarVeiculo(Integer.MAX_VALUE));
     }
 
     private static Estacao novaEstacao(int quantidadeVagas) {
