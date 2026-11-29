@@ -143,7 +143,7 @@ public class Usuario implements Serializable {
     }
 
     public ArrayList<Viagem> getViagens() {
-        return viagens;
+        return new ArrayList<Viagem>(viagens);
     }
 
     public void addViagem(Viagem viagem) {

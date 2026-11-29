@@ -201,8 +201,8 @@ public class Estacao implements Serializable {
         this.estado = estado.trim().toUpperCase();
     }
 
-    public List <Veiculo> getFrota() {
-        return List.copyOf(frota);
+    public ArrayList <Veiculo> getFrota() {
+        return new ArrayList<>(frota);
     }
 
     public boolean possuiVeiculo(int codigo) {
