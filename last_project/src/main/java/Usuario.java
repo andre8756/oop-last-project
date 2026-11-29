@@ -1,9 +1,12 @@
 import Enums.StatusVeiculo;
 import java.io.Serializable;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 
-public class Usuario implements Serializable {
+public class Usuario implements Extratavel, Serializable {
     private static final long serialVersionUID = 1L;
+    private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private String cpf;
     private String nome;
@@ -156,6 +159,52 @@ public class Usuario implements Serializable {
 
     public ArrayList<Viagem> getViagens() {
         return new ArrayList<Viagem>(viagens);
+    }
+
+    @Override
+    public List<String> gerarExtrato() {
+        List<String> extrato = new ArrayList<>();
+        int indice = 0;
+
+        for (Viagem viagem : viagens) {
+            indice++;
+            boolean emAndamento = viagem.isEmAndamento();
+            String dataFim = emAndamento
+                    ? "Em andamento"
+                    : viagem.getDataFim().format(FORMATO_DATA_HORA);
+            String estacaoChegada = emAndamento
+                    ? "Em andamento"
+                    : viagem.getEstacaoChegada().getNome();
+            String duracao = emAndamento
+                    ? "Em andamento"
+                    : viagem.calcularDuracao() + " minutos";
+            String valorTotal = emAndamento
+                    ? "Em andamento"
+                    : String.valueOf(viagem.getValorTotal());
+
+            extrato.add(new StringBuilder()
+                    .append(indice).append("- Código: ")
+                    .append(viagem.getCodigo())
+                    .append(" - Início: ")
+                    .append(viagem.getDataInicio().format(FORMATO_DATA_HORA))
+                    .append(" - Fim: ")
+                    .append(dataFim)
+                    .append(" - Veículo: ")
+                    .append(viagem.getVeiculo().getModelo())
+                    .append(" (Código: ")
+                    .append(viagem.getVeiculo().getCodigo())
+                    .append(") - Partida: ")
+                    .append(viagem.getEstacaoPartida().getNome())
+                    .append(" - Chegada: ")
+                    .append(estacaoChegada)
+                    .append(" - Duração: ")
+                    .append(duracao)
+                    .append(" - Valor total: ")
+                    .append(valorTotal)
+                    .toString());
+        }
+
+        return extrato;
     }
 
     public void addViagem(Viagem viagem) {

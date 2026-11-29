@@ -1,3 +1,5 @@
+import java.util.List;
+
 public interface Extratavel {
-    String gerarExtrato();
+    List<String> gerarExtrato();
 }

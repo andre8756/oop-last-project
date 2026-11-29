@@ -1,6 +1,7 @@
 import java.io.Serializable;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Carteira implements Extratavel, Serializable {
     private static final long serialVersionUID = 1L;
@@ -46,16 +47,12 @@ public class Carteira implements Extratavel, Serializable {
     }
 
     @Override
-    public String gerarExtrato() {
-        StringBuilder stringBuilder = new StringBuilder();
-        if (operacoes.isEmpty()){
-            return "Não há operações no momento";
-        }
+    public List<String> gerarExtrato() {
+        List<String> extrato = new ArrayList<>();
         int indice = 0;
-        System.out.println("Operações: ");
         for (Operacao operacao : operacoes){
             indice+=1;
-            stringBuilder
+            extrato.add(new StringBuilder()
                     .append(indice).append("- ID: ")
                     .append(operacao.getId())
                     .append(" - Data: ")
@@ -68,9 +65,9 @@ public class Carteira implements Extratavel, Serializable {
                     .append(operacao.getValor())
                     .append(" - Valor após: ")
                     .append(operacao.getSaldoApos())
-                    .append("\n");
+                    .toString());
         }
-        return stringBuilder.toString();
+        return extrato;
     }
 }
 
