@@ -1,16 +1,19 @@
 import Enums.StatusVeiculo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Plataforma {
+public class Plataforma implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private ArrayList<Veiculo> veiculos;
     private ArrayList<Usuario> usuarios;
     private ArrayList<Estacao> estacoes;
     private ArrayList<Plano> planos;
 
-    Plataforma(){
+    public Plataforma(){
         veiculos = new ArrayList<>();
         usuarios = new ArrayList<>();
         estacoes = new ArrayList<>();
@@ -18,6 +21,49 @@ public class Plataforma {
     }
 
     // ======================= VEICULOS =======================
+
+    public boolean enviarVeiculoParaManutencao(Veiculo veiculo) {
+
+        if (veiculo == null) {
+            throw new IllegalArgumentException("Veículo não pode ser nulo.");
+        }
+
+        Veiculo cadastrado = buscarVeiculoPorId(veiculo.getCodigo());
+
+        if (cadastrado != veiculo) {
+            return false;
+        }
+
+        if (veiculo.getStatus() == StatusVeiculo.EM_MANUTENCAO) {
+            return false;
+        }
+
+        veiculo.enviarManutencao();
+
+        return true;
+    }
+
+    public boolean recarregarVeiculo(Veiculo veiculo) {
+
+        if (veiculo == null) {
+            throw new IllegalArgumentException("Veículo não pode ser nulo.");
+        }
+
+        Veiculo cadastrado = buscarVeiculoPorId(veiculo.getCodigo());
+
+        if (cadastrado != veiculo) {
+            return false;
+        }
+
+        // Somente veículos elétricos possuem bateria.
+        if (!(veiculo instanceof Eletrico eletrico)) {
+            return false;
+        }
+
+        eletrico.recarregar();
+
+        return true;
+    }
 
     public boolean cadastrarVeiculo(Veiculo veiculo, Estacao estacao) {
         if (veiculo == null) {
@@ -60,7 +106,7 @@ public class Plataforma {
 
         for (Estacao estacao : estacoes) {
             if (estacao.possuiVeiculo(veiculo.getCodigo())) {
-                if (!estacao.removerVeiculo(veiculo)) {
+                if (!estacao.desativarVeiculo(veiculo)) {
                     return false;
                 }
                 break;
@@ -95,14 +141,17 @@ public class Plataforma {
             throw new IllegalArgumentException("Usuário já registrado na plataforma!");
         }
 
-        for(Plano plan : planos){
-            if(usuario.getPlano().getNome().equals(plan.getNome())){
-                return usuarios.add(usuario);
-            }
+        Plano planoCadastrado =
+                buscarPlanoPorNome(usuario.getPlano().getNome());
+
+        // vai associar o usuario ao plano oficial
+        if (planoCadastrado == null) {
+            return false;
         }
 
-        return false;
-    }
+        usuario.setPlano(planoCadastrado);
+
+        return usuarios.add(usuario);}
 
     public boolean removerUsuario(Usuario usuario) {
         if (usuario == null || !usuario.isContaAtiva()) {
@@ -186,7 +235,7 @@ public class Plataforma {
         return null;
     }
 
-    public ArrayList <Estacao> getEstacaos(){
+    public ArrayList <Estacao> getEstacoes(){
         return new ArrayList<>(estacoes);
     }
 
