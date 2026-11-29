@@ -1,9 +1,15 @@
-import Enums.StatusVeiculo;
-import java.io.Serializable;
-import java.util.ArrayList;
+package model;
 
-public class Usuario implements Serializable {
+import model.Enums.StatusVeiculo;
+
+import java.io.Serializable;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Usuario implements Extratavel, Serializable {
     private static final long serialVersionUID = 1L;
+    private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private String cpf;
     private String nome;
@@ -16,7 +22,7 @@ public class Usuario implements Serializable {
 
     public Usuario(String cpf, String nome, String email, String telefone, Plano plano) {
         if (plano == null) {
-            throw new IllegalArgumentException("Erro: Plano não pode ser nulo");
+            throw new IllegalArgumentException("Erro: model.Plano não pode ser nulo");
         }
         if (cpf == null || cpf.isBlank()) {
             throw new IllegalArgumentException("Erro: CPF não pode ser nulo");
@@ -149,7 +155,7 @@ public class Usuario implements Serializable {
 
     public void setPlano(Plano plano) {
         if (plano == null) {
-            throw new IllegalArgumentException("Erro: Plano não pode ser nulo");
+            throw new IllegalArgumentException("Erro: model.Plano não pode ser nulo");
         }
         this.plano = plano;
     }
@@ -158,9 +164,55 @@ public class Usuario implements Serializable {
         return new ArrayList<Viagem>(viagens);
     }
 
+    @Override
+    public List<String> gerarExtrato() {
+        List<String> extrato = new ArrayList<>();
+        int indice = 0;
+
+        for (Viagem viagem : viagens) {
+            indice++;
+            boolean emAndamento = viagem.isEmAndamento();
+            String dataFim = emAndamento
+                    ? "Em andamento"
+                    : viagem.getDataFim().format(FORMATO_DATA_HORA);
+            String estacaoChegada = emAndamento
+                    ? "Em andamento"
+                    : viagem.getEstacaoChegada().getNome();
+            String duracao = emAndamento
+                    ? "Em andamento"
+                    : viagem.calcularDuracao() + " minutos";
+            String valorTotal = emAndamento
+                    ? "Em andamento"
+                    : String.valueOf(viagem.getValorTotal());
+
+            extrato.add(new StringBuilder()
+                    .append(indice).append("- Código: ")
+                    .append(viagem.getCodigo())
+                    .append(" - Início: ")
+                    .append(viagem.getDataInicio().format(FORMATO_DATA_HORA))
+                    .append(" - Fim: ")
+                    .append(dataFim)
+                    .append(" - Veículo: ")
+                    .append(viagem.getVeiculo().getModelo())
+                    .append(" (Código: ")
+                    .append(viagem.getVeiculo().getCodigo())
+                    .append(") - Partida: ")
+                    .append(viagem.getEstacaoPartida().getNome())
+                    .append(" - Chegada: ")
+                    .append(estacaoChegada)
+                    .append(" - Duração: ")
+                    .append(duracao)
+                    .append(" - Valor total: ")
+                    .append(valorTotal)
+                    .toString());
+        }
+
+        return extrato;
+    }
+
     public void addViagem(Viagem viagem) {
         if(viagem == null){
-            throw new IllegalArgumentException("Erro: Viagem inválida");
+            throw new IllegalArgumentException("Erro: model.Viagem inválida");
         }
         this.viagens.add(viagem);
     }

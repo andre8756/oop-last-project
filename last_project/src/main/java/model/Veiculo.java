@@ -1,4 +1,6 @@
-import Enums.StatusVeiculo;
+package model;
+
+import model.Enums.StatusVeiculo;
 import java.io.Serializable;
 
 public abstract class Veiculo implements Serializable {

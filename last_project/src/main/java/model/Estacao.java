@@ -1,6 +1,7 @@
+package model;
+
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.List;
 
 public class Estacao implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -116,7 +117,7 @@ public class Estacao implements Serializable {
 
     private void setNome(String nome) {
         if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("O campo Nome da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo Nome da model.Estacao não pode estar vazio!");
         }
 
         this.nome = nome;
@@ -140,7 +141,7 @@ public class Estacao implements Serializable {
 
     private void setCep(String cep) {
         if (cep == null || cep.isBlank()) {
-            throw new IllegalArgumentException("O campo CEP da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo CEP da model.Estacao não pode estar vazio!");
         }
 
         // Remove o hífen e espaços para validar apenas os dígitos
@@ -159,7 +160,7 @@ public class Estacao implements Serializable {
 
     private void setRua(String rua) {
         if (rua == null || rua.isBlank()) {
-            throw new IllegalArgumentException("O campo Rua da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo Rua da model.Estacao não pode estar vazio!");
         }
 
         this.rua = rua;
@@ -171,7 +172,7 @@ public class Estacao implements Serializable {
 
     private void setNumero(String numero) {
         if (numero == null || numero.isBlank()) {
-            throw new IllegalArgumentException("O campo Numero da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo Numero da model.Estacao não pode estar vazio!");
         }
 
         this.numero = numero;
@@ -183,7 +184,7 @@ public class Estacao implements Serializable {
 
     private void setBairro(String bairro) {
         if (bairro == null || bairro.isBlank()) {
-            throw new IllegalArgumentException("O campo Bairro da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo Bairro da model.Estacao não pode estar vazio!");
         }
 
         this.bairro = bairro;
@@ -195,7 +196,7 @@ public class Estacao implements Serializable {
 
     private void setCidade(String cidade) {
         if (cidade == null || cidade.isBlank()) {
-            throw new IllegalArgumentException("O campo Cidade da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo Cidade da model.Estacao não pode estar vazio!");
         }
 
         this.cidade = cidade;
@@ -207,7 +208,7 @@ public class Estacao implements Serializable {
 
     private void setEstado(String estado) {
         if (estado == null || estado.isBlank()) {
-            throw new IllegalArgumentException("O campo Estado da Estacao não pode estar vazio!");
+            throw new IllegalArgumentException("O campo Estado da model.Estacao não pode estar vazio!");
         }
 
         // Estado no formato de sigla (UF), ex.: SC, SP

@@ -1,4 +1,6 @@
-public class BicicletaMecanica extends Veiculo{
+package model;
+
+public class BicicletaMecanica extends Veiculo {
     public static final double TAXA_DESBLOQUEIO = 1.00;
     public static final double VALOR_MINUTO = 0.15;
 

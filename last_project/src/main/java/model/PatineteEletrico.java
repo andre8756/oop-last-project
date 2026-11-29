@@ -1,3 +1,5 @@
+package model;
+
 public class PatineteEletrico extends Eletrico {
     private static final double TAXA_DESBLOQUEIO = 3.00;
     private static final double VALOR_MINUTO = 0.40;

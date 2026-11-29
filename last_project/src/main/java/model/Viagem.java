@@ -1,3 +1,5 @@
+package model;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -29,7 +31,7 @@ public class Viagem implements Serializable {
         }
 
         if(veiculo == null){
-            throw new IllegalArgumentException("Veiculo não pode ser null para inicar uma viagem.");
+            throw new IllegalArgumentException("model.Veiculo não pode ser null para inicar uma viagem.");
         }
 
         if(estacaoPartida == null){
@@ -59,7 +61,7 @@ public class Viagem implements Serializable {
         }
 
         if(estacaoChegada == null){
-            throw new IllegalArgumentException("Estacao de chegada não pode ser null para encerrar uma viagem.");
+            throw new IllegalArgumentException("model.Estacao de chegada não pode ser null para encerrar uma viagem.");
         }
 
         // esse vai verificar se tem vaga na estacaoChegada
