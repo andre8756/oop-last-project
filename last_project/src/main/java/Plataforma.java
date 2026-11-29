@@ -96,7 +96,7 @@ public class Plataforma {
         }
 
         for(Plano plan : planos){
-            if(usuario.getPlano() == plan){
+            if(usuario.getPlano().getNome().equals(plan.getNome())){
                 return usuarios.add(usuario);
             }
         }
@@ -110,9 +110,7 @@ public class Plataforma {
         }
 
         Usuario usuarioCadastrado = buscarUsuarioPorCpf(usuario.getCpf());
-        if (usuarioCadastrado == null
-                || usuarioCadastrado != usuario
-                || usuarioCadastrado.possuiViagemEmAndamento()) {
+        if (usuarioCadastrado == null || usuarioCadastrado != usuario || usuarioCadastrado.possuiViagemEmAndamento()) {
             return false;
         }
 
@@ -133,10 +131,26 @@ public class Plataforma {
         return null;
     }
 
+    public void reativarUsuario(Usuario usuario){
+
+        if(usuario == null || !usuarios.contains(usuario)){
+            throw new IllegalArgumentException("Usuário não encontrado, não foi possível reativar a conta!");
+        }
+
+        if(usuario.isContaAtiva()){
+            throw new IllegalStateException("Usuário já possui a conta ativa");
+        }
+
+        buscarUsuarioPorCpf(usuario.getCpf()).setContaAtiva(true);
+
+    }
+
 
     public ArrayList <Usuario> getUsuarios(){
         return new ArrayList<>(usuarios);
     }
+
+    // ======================= ESTACOES =======================
 
     public boolean cadastrarEstacao(Estacao estacao) {
         if (estacao == null) {
@@ -172,8 +186,8 @@ public class Plataforma {
         return null;
     }
 
-    public List getEstacaos(){
-        return List.copyOf(estacoes);
+    public ArrayList <Estacao> getEstacaos(){
+        return new ArrayList<>(estacoes);
     }
 
     // ======================= PLANOS =======================
@@ -198,8 +212,8 @@ public class Plataforma {
         }
 
         Plano planoCadastrado = buscarPlanoPorNome(plano.getNome());
-        if (planoCadastrado == null) {
-            return false;
+        if (planoCadastrado == null || !planos.contains(planoCadastrado)) {
+            throw new IllegalArgumentException("Não foi possivel remover o plano, pois ele não foi encontrado");
         }
 
         // Não remove um plano que ainda está associado a algum usuário.
@@ -232,6 +246,14 @@ public class Plataforma {
             throw new IllegalArgumentException("Usuário, veículo e estação devem ser informados.");
         }
 
+        if(!usuario.isContaAtiva()) {
+            throw new IllegalArgumentException("Usuário não possui conta ativa para inicar a viagem!");
+        }
+
+        if(!estacoes.contains(estacaoPartida)) {
+            throw new IllegalArgumentException("Não foi possvíel inicar a viagem, pois a estação de partida não foi encontrada");
+        }
+
         Usuario usuarioCadastrado = buscarUsuarioPorCpf(usuario.getCpf());
         Veiculo veiculoCadastrado = buscarVeiculoPorId(veiculo.getCodigo());
         Estacao estacaoCadastrada = buscarEstacaoPorCodigo(estacaoPartida.getCodigo());
@@ -242,6 +264,29 @@ public class Plataforma {
         }
 
         return usuario.iniciarViagem(veiculo, estacaoPartida);
+    }
+
+    public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada) {
+        if (usuario == null || estacaoChegada == null) {
+            throw new IllegalArgumentException("Usuário e estação de chegada devem ser informados.");
+        }
+
+        // Garante que são os próprios objetos administrados pela plataforma
+        if (buscarUsuarioPorCpf(usuario.getCpf()) != usuario) {
+            throw new IllegalArgumentException("Usuário não encontrado na plataforma.");
+        }
+
+        if (buscarEstacaoPorCodigo(estacaoChegada.getCodigo()) != estacaoChegada) {
+            throw new IllegalArgumentException("A estação de chegada não foi encontrada na plataforma.");
+        }
+
+        Viagem viagem = usuario.getViagemEmAndamento();
+        if (viagem == null) {
+            throw new IllegalStateException("O usuário não possui viagem em andamento.");
+        }
+
+        viagem.encerrarViagem(estacaoChegada);
+        return viagem;
     }
 
     private boolean existeViagemEmAndamento(Veiculo veiculo) {

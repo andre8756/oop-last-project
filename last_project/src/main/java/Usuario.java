@@ -71,21 +71,25 @@ public class Usuario implements Serializable {
         setPlano(plano);
         return true;
     }
-    
 
-    public boolean possuiViagemEmAndamento(){
+    // traz a viagem que está em andamento atual
+    public Viagem getViagemEmAndamento() {
         for (Viagem viagem : viagens) {
             if (viagem.isEmAndamento()) {
-                return true;
+                return viagem;
             }
         }
-        return false;
+        return null;
+    }
+
+    public boolean possuiViagemEmAndamento() {
+        return getViagemEmAndamento() != null;
     }
 
     public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida) {
 
         if (contaAtiva == false){
-            throw new IllegalArgumentException("Não é possível mudar de plano com a conta do usuário inativa");
+            throw new IllegalArgumentException("Não é possível inicar uma viagem com a conta do usuário inativa");
         }
 
         if (veiculo == null) {
