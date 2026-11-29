@@ -2,3 +2,5 @@
 *.jar
 target/
 .idea/
+/last_project/GUIA_TESTES.txt
+/last_project/PLANO_TESTES.md
