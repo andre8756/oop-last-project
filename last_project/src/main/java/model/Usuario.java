@@ -1,4 +1,7 @@
-import Enums.StatusVeiculo;
+package model;
+
+import model.Enums.StatusVeiculo;
+
 import java.io.Serializable;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -19,7 +22,7 @@ public class Usuario implements Extratavel, Serializable {
 
     public Usuario(String cpf, String nome, String email, String telefone, Plano plano) {
         if (plano == null) {
-            throw new IllegalArgumentException("Erro: Plano não pode ser nulo");
+            throw new IllegalArgumentException("Erro: model.Plano não pode ser nulo");
         }
         if (cpf == null || cpf.isBlank()) {
             throw new IllegalArgumentException("Erro: CPF não pode ser nulo");
@@ -152,7 +155,7 @@ public class Usuario implements Extratavel, Serializable {
 
     public void setPlano(Plano plano) {
         if (plano == null) {
-            throw new IllegalArgumentException("Erro: Plano não pode ser nulo");
+            throw new IllegalArgumentException("Erro: model.Plano não pode ser nulo");
         }
         this.plano = plano;
     }
@@ -209,7 +212,7 @@ public class Usuario implements Extratavel, Serializable {
 
     public void addViagem(Viagem viagem) {
         if(viagem == null){
-            throw new IllegalArgumentException("Erro: Viagem inválida");
+            throw new IllegalArgumentException("Erro: model.Viagem inválida");
         }
         this.viagens.add(viagem);
     }

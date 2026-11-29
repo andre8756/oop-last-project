@@ -1,3 +1,4 @@
+package model;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -59,7 +60,7 @@ public class PlataformaArquivo {
 
             if (!(objeto instanceof Plataforma plataforma)) {
                 throw new StreamCorruptedException(
-                        "O arquivo não contém uma Plataforma válida."
+                        "O arquivo não contém uma model.Plataforma válida."
                 );
             }
 

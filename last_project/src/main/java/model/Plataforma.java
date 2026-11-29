@@ -1,8 +1,9 @@
-import Enums.StatusVeiculo;
+package model;
+
+import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.List;
 
 public class Plataforma implements Serializable {
 
@@ -243,7 +244,7 @@ public class Plataforma implements Serializable {
 
     public boolean cadastrarPlano(Plano plano) {
         if (plano == null) {
-            throw new IllegalArgumentException("Plano não pode ser nulo.");
+            throw new IllegalArgumentException("model.Plano não pode ser nulo.");
         }
 
         for (Plano planoCadastrado : planos) {
