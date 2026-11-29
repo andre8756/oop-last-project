@@ -61,13 +61,26 @@ public class Estacao implements Serializable {
         return null;
     }
 
+    // este metodo serve para remover o veiculo quando uma viagem e inicada.
     public boolean removerVeiculo(Veiculo veiculo) {
 
         if (veiculo == null || !frota.contains(veiculo)) {
-            return false;
+            throw new IllegalArgumentException("Veículo não pode ser removido pois não foi encontrado.");
         }
 
         veiculo.utilizarVeiculo();
+        frota.remove(veiculo);
+
+        return true;
+    }
+
+    // este metodo serve para desativar um veiculo, removendo ele da lista de qualquer estacao
+    public boolean desativarVeiculo(Veiculo veiculo) {
+
+        if (veiculo == null || !frota.contains(veiculo)) {
+            throw new IllegalArgumentException("Veículo não pode ser removido pois não foi encontrado.");
+        }
+
         frota.remove(veiculo);
 
         return true;
@@ -77,6 +90,12 @@ public class Estacao implements Serializable {
         Veiculo veiculo = procurarVeiculo(codigo);
 
         return removerVeiculo(veiculo);
+    }
+
+    public boolean desativarVeiculo(int codigo) {
+        Veiculo veiculo = procurarVeiculo(codigo);
+
+        return desativarVeiculo(veiculo);
     }
 
     public int getCodigo() {
