@@ -1,6 +1,9 @@
 import Enums.StatusVeiculo;
+import java.io.Serializable;
 
-public abstract class Veiculo {
+public abstract class Veiculo implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final int codigo;
     private static int contadorVeiculo = 0;
     private String modelo;
@@ -21,9 +24,9 @@ public abstract class Veiculo {
     // Metodo que ira retornar o valor que o veiculo custa por minuto
     public abstract double valorMinuto();
 
-    // Por padrao o veiculo nao aceita desconto
+    // Por padrao o veiculo aceita desconto
     public boolean aceitaDesconto(){
-        return false;
+        return true;
     }
 
     public void enviarManutencao(){
@@ -46,12 +49,21 @@ public abstract class Veiculo {
         status = StatusVeiculo.EM_USO;
     }
 
+    // Para veiculos mecanicos não faz nada, 
+    //serve para não preciser de instanceof
+    public void consumirEnergia(long minutos) {
+    }
+
     public int getCodigo() {
         return codigo;
     }
 
     public static int getContadorVeiculo() {
         return contadorVeiculo;
+    }
+
+    public static void atualizarContador(int codigo) {
+        contadorVeiculo = Math.max(contadorVeiculo, codigo);
     }
 
     public String getModelo() {

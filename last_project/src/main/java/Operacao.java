@@ -1,7 +1,10 @@
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public class Operacao {
+public class Operacao implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final UUID id;
     private final LocalDateTime data;
     private final double valor;
@@ -11,9 +14,6 @@ public class Operacao {
     public Operacao(double valor, boolean entrada, double saldoApos) {
         if (valor <= 0) {
             throw new IllegalArgumentException("Erro: Valor da operação inválido");
-        }
-        if (saldoApos < 0) {
-            throw new IllegalArgumentException("Erro: Saldo após a operação inválido");
         }
         this.id = UUID.randomUUID();
         this.data = LocalDateTime.now();
