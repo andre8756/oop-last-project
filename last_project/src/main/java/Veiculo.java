@@ -1,6 +1,9 @@
 import Enums.StatusVeiculo;
+import java.io.Serializable;
 
-public abstract class Veiculo {
+public abstract class Veiculo implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final int codigo;
     private static int contadorVeiculo = 0;
     private String modelo;
@@ -57,6 +60,10 @@ public abstract class Veiculo {
 
     public static int getContadorVeiculo() {
         return contadorVeiculo;
+    }
+
+    public static void atualizarContador(int codigo) {
+        contadorVeiculo = Math.max(contadorVeiculo, codigo);
     }
 
     public String getModelo() {

@@ -1,9 +1,12 @@
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-public class Viagem {
+public class Viagem implements Serializable {
+    private static final long serialVersionUID = 1L;
+
 
     private final int codigo;
     private static int contadorViagem = 0;
@@ -113,6 +116,10 @@ public class Viagem {
 
     public static int getContadorViagem() {
         return contadorViagem;
+    }
+
+    public static void atualizarContador(int codigo) {
+        contadorViagem = Math.max(contadorViagem, codigo);
     }
 
     // returna true se a dataFim == null

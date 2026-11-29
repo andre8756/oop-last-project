@@ -1,7 +1,10 @@
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Estacao {
+public class Estacao implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int codigo;
     private static int contadorEstacao = 0;
     private String nome;
@@ -84,6 +87,10 @@ public class Estacao {
 
     public static int getContadorEstacao() {
         return contadorEstacao;
+    }
+
+    public static void atualizarContador(int codigo) {
+        contadorEstacao = Math.max(contadorEstacao, codigo);
     }
 
     public String getNome() {
