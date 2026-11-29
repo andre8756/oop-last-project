@@ -1,4 +1,8 @@
-public abstract class Plano {
+import java.io.Serializable;
+
+public abstract class Plano implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nome;
     private double valor;
 

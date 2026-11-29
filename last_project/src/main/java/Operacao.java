@@ -1,7 +1,10 @@
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public class Operacao {
+public class Operacao implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final UUID id;
     private final LocalDateTime data;
     private final double valor;

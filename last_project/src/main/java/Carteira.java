@@ -1,7 +1,10 @@
+import java.io.Serializable;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
-public class Carteira implements Extratavel {
+public class Carteira implements Extratavel, Serializable {
+    private static final long serialVersionUID = 1L;
+
     private double saldo;
     private ArrayList<Operacao> operacoes;
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
