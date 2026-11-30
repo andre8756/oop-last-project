@@ -1,16 +1,17 @@
 package model;
 
+import model.Enums.TipoVeiculo;
 import model.Exceptions.ContaInativaException;
 import model.Exceptions.PeriodoFaturamentoInvalidoException;
 import model.Exceptions.PlanoEmUsoException;
 import model.Exceptions.UsuarioComViagemEmAndamentoException;
 import model.Exceptions.ViagemNaoEstaEmAndamentoException;
 import model.Enums.StatusVeiculo;
-import model.Enums.TipoVeiculo;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Map;
@@ -50,6 +51,24 @@ public class Plataforma implements Serializable {
         }
 
         veiculo.enviarManutencao();
+
+        return true;
+    }
+
+    public boolean devolverVeiculoParaOperacao(Veiculo veiculo) {
+
+        if (veiculo == null) {
+            throw new IllegalArgumentException("Veículo não pode ser nulo.");
+        }
+
+        Veiculo cadastrado = buscarVeiculoPorId(veiculo.getCodigo());
+
+        if (cadastrado != veiculo) {
+            return false;
+        }
+
+        // Lança exceção se o veículo não estiver em manutenção.
+        veiculo.retornarDaManutencao();
 
         return true;
     }
@@ -125,6 +144,20 @@ public class Plataforma implements Serializable {
         }
 
         return veiculos.remove(veiculo);
+    }
+
+    // Estação onde o veículo está estacionado (null se estiver em viagem)
+    public Estacao buscarEstacaoDoVeiculo(Veiculo veiculo) {
+        if (veiculo == null) {
+            return null;
+        }
+
+        for (Estacao estacao : estacoes) {
+            if (estacao.possuiVeiculo(veiculo.getCodigo())) {
+                return estacao;
+            }
+        }
+        return null;
     }
 
     public Veiculo buscarVeiculoPorId(int codigo) {
@@ -308,6 +341,11 @@ public class Plataforma implements Serializable {
     // ======================= VIAGENS =======================
 
     public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida) {
+        return iniciarViagem(usuario, veiculo, estacaoPartida, LocalDateTime.now());
+    }
+
+    // Inicia a viagem na data/hora informada
+    public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio) {
         if (usuario == null || veiculo == null || estacaoPartida == null) {
             throw new IllegalArgumentException("Usuário, veículo e estação devem ser informados.");
         }
@@ -330,10 +368,15 @@ public class Plataforma implements Serializable {
             return false;
         }
 
-        return usuario.iniciarViagem(veiculo, estacaoPartida);
+        return usuario.iniciarViagem(veiculo, estacaoPartida, dataInicio);
     }
 
     public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada) {
+        return encerrarViagem(usuario, estacaoChegada, null);
+    }
+
+    // Encerra a viagem na data/hora informada (null = agora)
+    public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada, LocalDateTime dataFim) {
         if (usuario == null || estacaoChegada == null) {
             throw new IllegalArgumentException("Usuário e estação de chegada devem ser informados.");
         }
@@ -353,7 +396,11 @@ public class Plataforma implements Serializable {
                     "O usuário não possui uma viagem em andamento para encerrar.");
         }
 
-        viagem.encerrarViagem(estacaoChegada);
+        if (dataFim == null) {
+            viagem.encerrarViagem(estacaoChegada);
+        } else {
+            viagem.encerrarViagem(estacaoChegada, dataFim);
+        }
         return viagem;
     }
 
@@ -409,7 +456,13 @@ public class Plataforma implements Serializable {
                 continue;
             }
 
-            TipoVeiculo tipo = viagem.getVeiculo().getTipo();
+            TipoVeiculo tipo = switch (viagem.getVeiculo().getTipo()) {
+                case BicicletaMecanica.TIPO -> TipoVeiculo.BICICLETA_MECANICA;
+                case BicicletaEletrica.TIPO -> TipoVeiculo.BICICLETA_ELETRICA;
+                case PatineteEletrico.TIPO -> TipoVeiculo.PATINETE_ELETRICO;
+                default -> throw new IllegalStateException(
+                        "Tipo de veículo não reconhecido: " + viagem.getVeiculo().getTipo());
+            };
             BigDecimal valorViagem = BigDecimal.valueOf(viagem.getValorTotal());
 
             quantidades.put(tipo, quantidades.get(tipo) + 1);
@@ -426,5 +479,4 @@ public class Plataforma implements Serializable {
 
         return new RelatorioFaturamento(resumoPorTipo, quantidadeTotal, valorTotal);
     }
-
 }

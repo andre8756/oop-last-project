@@ -1,5 +1,8 @@
 package model;
 
+import model.Enums.StatusVeiculo;
+import model.Exceptions.EstacaoSemVagasException;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -34,17 +37,17 @@ public class Estacao implements Serializable {
     }
 
     public boolean estacionarVeiculo(Veiculo veiculo) {
-
         if (veiculo == null) {
             throw new IllegalArgumentException("Veículo não pode ser nulo!");
         }
 
-        if (!possuiVagaDisponivel()) {
+        if (frota.contains(veiculo)) {
             return false;
         }
 
-        if (frota.contains(veiculo)) {
-            return false;
+        if (!possuiVagaDisponivel()) {
+            throw new EstacaoSemVagasException(
+                    "A estação não possui vagas disponíveis.");
         }
 
         veiculo.disponibilizarVeiculo();
@@ -52,50 +55,44 @@ public class Estacao implements Serializable {
     }
 
     public Veiculo procurarVeiculo(int codigo) {
-
         for (Veiculo veiculo : frota) {
             if (veiculo.getCodigo() == codigo) {
                 return veiculo;
             }
         }
-
         return null;
     }
 
-    // este metodo serve para remover o veiculo quando uma viagem e inicada.
+    // Remove o veículo da estação quando uma viagem é iniciada.
     public boolean removerVeiculo(Veiculo veiculo) {
-
         if (veiculo == null || !frota.contains(veiculo)) {
-            throw new IllegalArgumentException("Veículo não pode ser removido pois não foi encontrado.");
+            throw new IllegalArgumentException(
+                    "Veículo não pode ser removido pois não foi encontrado.");
         }
 
         veiculo.utilizarVeiculo();
         frota.remove(veiculo);
-
         return true;
     }
 
-    // este metodo serve para desativar um veiculo, removendo ele da lista de qualquer estacao
+    // Desativa um veículo, removendo-o da estação.
     public boolean desativarVeiculo(Veiculo veiculo) {
-
         if (veiculo == null || !frota.contains(veiculo)) {
-            throw new IllegalArgumentException("Veículo não pode ser removido pois não foi encontrado.");
+            throw new IllegalArgumentException(
+                    "Veículo não pode ser removido pois não foi encontrado.");
         }
 
         frota.remove(veiculo);
-
         return true;
     }
 
     public boolean removerVeiculo(int codigo) {
         Veiculo veiculo = procurarVeiculo(codigo);
-
         return removerVeiculo(veiculo);
     }
 
     public boolean desativarVeiculo(int codigo) {
         Veiculo veiculo = procurarVeiculo(codigo);
-
         return desativarVeiculo(veiculo);
     }
 
@@ -117,9 +114,9 @@ public class Estacao implements Serializable {
 
     private void setNome(String nome) {
         if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("O campo Nome da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo Nome da model.Estacao não pode estar vazio!");
         }
-
         this.nome = nome;
     }
 
@@ -129,9 +126,9 @@ public class Estacao implements Serializable {
 
     private void setQuantidadeVagas(int quantidadeVagas) {
         if (quantidadeVagas <= 0) {
-            throw new IllegalArgumentException("A quantidade de vagas em uma estacao precisa ser maior que zero!");
+            throw new IllegalArgumentException(
+                    "A quantidade de vagas em uma estacao precisa ser maior que zero!");
         }
-
         this.quantidadeVagas = quantidadeVagas;
     }
 
@@ -141,16 +138,15 @@ public class Estacao implements Serializable {
 
     private void setCep(String cep) {
         if (cep == null || cep.isBlank()) {
-            throw new IllegalArgumentException("O campo CEP da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo CEP da model.Estacao não pode estar vazio!");
         }
 
-        // Remove o hífen e espaços para validar apenas os dígitos
         String cepLimpo = cep.replace("-", "").trim();
-
         if (!cepLimpo.matches("\\d{8}")) {
-            throw new IllegalArgumentException("O CEP deve conter exatamente 8 dígitos numéricos!");
+            throw new IllegalArgumentException(
+                    "O CEP deve conter exatamente 8 dígitos numéricos!");
         }
-
         this.cep = cepLimpo;
     }
 
@@ -160,9 +156,9 @@ public class Estacao implements Serializable {
 
     private void setRua(String rua) {
         if (rua == null || rua.isBlank()) {
-            throw new IllegalArgumentException("O campo Rua da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo Rua da model.Estacao não pode estar vazio!");
         }
-
         this.rua = rua;
     }
 
@@ -172,9 +168,9 @@ public class Estacao implements Serializable {
 
     private void setNumero(String numero) {
         if (numero == null || numero.isBlank()) {
-            throw new IllegalArgumentException("O campo Numero da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo Numero da model.Estacao não pode estar vazio!");
         }
-
         this.numero = numero;
     }
 
@@ -184,9 +180,9 @@ public class Estacao implements Serializable {
 
     private void setBairro(String bairro) {
         if (bairro == null || bairro.isBlank()) {
-            throw new IllegalArgumentException("O campo Bairro da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo Bairro da model.Estacao não pode estar vazio!");
         }
-
         this.bairro = bairro;
     }
 
@@ -196,9 +192,9 @@ public class Estacao implements Serializable {
 
     private void setCidade(String cidade) {
         if (cidade == null || cidade.isBlank()) {
-            throw new IllegalArgumentException("O campo Cidade da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo Cidade da model.Estacao não pode estar vazio!");
         }
-
         this.cidade = cidade;
     }
 
@@ -208,19 +204,30 @@ public class Estacao implements Serializable {
 
     private void setEstado(String estado) {
         if (estado == null || estado.isBlank()) {
-            throw new IllegalArgumentException("O campo Estado da model.Estacao não pode estar vazio!");
+            throw new IllegalArgumentException(
+                    "O campo Estado da model.Estacao não pode estar vazio!");
         }
 
-        // Estado no formato de sigla (UF), ex.: SC, SP
         if (!estado.trim().matches("[A-Za-z]{2}")) {
-            throw new IllegalArgumentException("O Estado deve ser informado como sigla de 2 letras (ex.: SC)!");
+            throw new IllegalArgumentException(
+                    "O Estado deve ser informado como sigla de 2 letras (ex.: SC)!");
         }
-
         this.estado = estado.trim().toUpperCase();
     }
 
-    public ArrayList <Veiculo> getFrota() {
+    public ArrayList<Veiculo> getFrota() {
         return new ArrayList<>(frota);
+    }
+
+    // Mantido da implementação do fork: lista apenas veículos disponíveis.
+    public ArrayList<Veiculo> getVeiculosDisponiveis() {
+        ArrayList<Veiculo> disponiveis = new ArrayList<>();
+        for (Veiculo veiculo : frota) {
+            if (veiculo.getStatus() == StatusVeiculo.DISPONIVEL) {
+                disponiveis.add(veiculo);
+            }
+        }
+        return disponiveis;
     }
 
     public boolean possuiVeiculo(int codigo) {
@@ -234,8 +241,6 @@ public class Estacao implements Serializable {
     public int getQuantidadeVeiculos() {
         return frota.size();
     }
-
-    // Metodos auxiliares:
 
     public String getEndereco() {
         return String.format("%s, %s - %s, %s/%s - CEP %s",
@@ -252,7 +257,6 @@ public class Estacao implements Serializable {
             String cidade,
             String estado) {
 
-        // Valida todos os campos antes de alterar qualquer atributo.
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Nome inválido!");
         }
@@ -263,8 +267,7 @@ public class Estacao implements Serializable {
 
         if (quantidadeVagas < frota.size()) {
             throw new IllegalArgumentException(
-                    "Não é possível reduzir as vagas abaixo da quantidade de veículos estacionados!"
-            );
+                    "Não é possível reduzir as vagas abaixo da quantidade de veículos estacionados!");
         }
 
         if (cep == null || cep.isBlank()
@@ -283,7 +286,6 @@ public class Estacao implements Serializable {
             throw new IllegalArgumentException("Estado inválido!");
         }
 
-        // Atualiza os atributos utilizando os setters existentes.
         setNome(nome);
         setQuantidadeVagas(quantidadeVagas);
         setCep(cep);
@@ -297,5 +299,4 @@ public class Estacao implements Serializable {
     private String formatarCep() {
         return cep.substring(0, 5) + "-" + cep.substring(5);
     }
-
 }
