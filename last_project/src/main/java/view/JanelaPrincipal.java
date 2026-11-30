@@ -28,7 +28,7 @@ public class JanelaPrincipal extends JFrame {
     private JLabel lblMensagem = new JLabel("Selecione uma funcionalidade.");
 
     public JanelaPrincipal(Plataforma plataforma, PlataformaArquivo arquivo) {
-        super("GiroBlu | Painel de Operação"); // título exato exigido pelo enunciado
+        super("GiroBlu | Painel de Operação");
         this.plataforma = plataforma;
         this.arquivo = arquivo;
 
@@ -47,12 +47,11 @@ public class JanelaPrincipal extends JFrame {
         add(pnlBotoes, BorderLayout.CENTER);
         add(pnlRodape, BorderLayout.SOUTH);
 
-        // Cada botão abre uma janela separada. As telas ainda não criadas ficam
-        // desabilitadas; ao criar a tela, troque para true e registre o ouvinte.
+
         btnEstacoes.addActionListener(e -> new EstacaoUi(plataforma, arquivo).setVisible(true));
-        btnVeiculos.setEnabled(false);
-        btnUsuarios.setEnabled(false);
-        btnViagens.setEnabled(false);
+        btnVeiculos.addActionListener(e -> new VeiculoUi(plataforma, arquivo).setVisible(true));
+        btnUsuarios.addActionListener(e -> new UsuarioUi(plataforma, arquivo).setVisible(true));
+        btnViagens.addActionListener(e -> new ViagemUi(plataforma, arquivo).setVisible(true));
         btnExtrato.setEnabled(false);
         btnFaturamento.setEnabled(false);
 

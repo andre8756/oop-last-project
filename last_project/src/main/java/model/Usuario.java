@@ -7,6 +7,7 @@ import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,6 +94,11 @@ public class Usuario implements Extratavel, Serializable {
     }
 
     public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida) {
+        return iniciarViagem(veiculo, estacaoPartida, LocalDateTime.now());
+    }
+
+    // Inicia a viagem na data/hora informada
+    public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio) {
 
         if (contaAtiva == false){
             throw new ContaInativaException(
@@ -126,7 +132,7 @@ public class Usuario implements Extratavel, Serializable {
                     "O veículo não está disponível na estação de partida.");
         }
 
-        Viagem viagem = new Viagem(this, veiculo, estacaoPartida);
+        Viagem viagem = new Viagem(this, veiculo, estacaoPartida, dataInicio);
         addViagem(viagem);
         return true;
     }
@@ -241,5 +247,35 @@ public class Usuario implements Extratavel, Serializable {
 
     public void setContaAtiva(boolean contaAtiva) {
         this.contaAtiva = contaAtiva;
+    }
+
+    /**
+     * Atualiza os dados cadastrais do usuário (nome, e-mail e telefone),
+     * validando antes de alterar qualquer atributo. O CPF e o plano não são
+     * alterados por aqui: o CPF é a identidade do usuário (assim como o
+     * código da {@link Estacao} não muda na edição) e a troca de plano é
+     * tratada por {@link #mudarPlano(Plano)}, que tem regras próprias.
+     *
+     * @param nome      novo nome, não pode ser vazio
+     * @param email     novo e-mail, opcional (pode ser nulo/vazio), mas se
+     *                  informado precisa conter "@"
+     * @param telefone  novo telefone, opcional, mas se informado precisa ter
+     *                  10 ou 11 dígitos
+     */
+    public void atualizarDados(String nome, String email, String telefone) {
+
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Erro: Nome não pode ser vazio");
+        }
+        if (email != null && !email.isBlank() && !email.contains("@")) {
+            throw new IllegalArgumentException("Erro: E-mail inválido");
+        }
+        if (!telefoneValido(telefone)) {
+            throw new IllegalArgumentException("Erro: Telefone inválido");
+        }
+
+        this.nome = nome;
+        this.email = email;
+        this.telefone = telefone;
     }
 }
