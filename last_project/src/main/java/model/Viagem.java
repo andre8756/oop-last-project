@@ -25,6 +25,15 @@ public class Viagem implements Serializable {
 
 
     Viagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida){
+        this(usuario, veiculo, estacaoPartida, LocalDateTime.now());
+    }
+
+    // Construtor com a data/hora de início informada pelo usuário
+    Viagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio){
+
+        if(dataInicio == null){
+            throw new IllegalArgumentException("A data e a hora de início devem ser informadas.");
+        }
 
         if(usuario == null || !usuario.isContaAtiva()){
             throw new IllegalArgumentException("Usuário não pode estar inativo para inicar uma viagem.");
@@ -57,14 +66,29 @@ public class Viagem implements Serializable {
         this.usuario = usuario;
         this.veiculo = veiculo;
         this.estacaoPartida = estacaoPartida;
-        dataInicio = LocalDateTime.now();
+        this.dataInicio = dataInicio;
 
         contadorViagem++;
         codigo = contadorViagem;
 
     }
 
+    // Encerra com a data/hora atual (comportamento original)
     public boolean encerrarViagem(Estacao estacaoChegada){
+        return finalizarViagem(estacaoChegada, LocalDateTime.now(), false);
+    }
+
+    // Encerra com a data/hora informada: precisa ser posterior ao início
+    public boolean encerrarViagem(Estacao estacaoChegada, LocalDateTime dataFim){
+
+        if(dataFim == null){
+            throw new IllegalArgumentException("A data e a hora de término devem ser informadas.");
+        }
+
+        return finalizarViagem(estacaoChegada, dataFim, true);
+    }
+
+    private boolean finalizarViagem(Estacao estacaoChegada, LocalDateTime dataFim, boolean exigirPosterior){
 
         if(!isEmAndamento()){
             throw new IllegalArgumentException("Esta viagem já foi encerrada!");
@@ -79,10 +103,8 @@ public class Viagem implements Serializable {
             throw new IndexOutOfBoundsException("A estação de chegada não tem vagas disponíveis!");
         }
 
-        LocalDateTime dataFim = LocalDateTime.now();
-
-        if(dataFim.isBefore(dataInicio)){
-            throw new IllegalArgumentException("A data de fim não pode ser anterior à data de início.");
+        if(exigirPosterior ? !dataFim.isAfter(dataInicio) : dataFim.isBefore(dataInicio)){
+            throw new IllegalArgumentException("A data e a hora de término precisam ser posteriores às de início.");
         }
 
         // faz o calculo para so depois atribuir a variavel

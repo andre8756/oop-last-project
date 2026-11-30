@@ -3,6 +3,7 @@ package model;
 import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class Plataforma implements Serializable {
@@ -324,6 +325,11 @@ public class Plataforma implements Serializable {
     // ======================= VIAGENS =======================
 
     public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida) {
+        return iniciarViagem(usuario, veiculo, estacaoPartida, LocalDateTime.now());
+    }
+
+    // Inicia a viagem na data/hora informada
+    public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio) {
         if (usuario == null || veiculo == null || estacaoPartida == null) {
             throw new IllegalArgumentException("Usuário, veículo e estação devem ser informados.");
         }
@@ -345,10 +351,15 @@ public class Plataforma implements Serializable {
             return false;
         }
 
-        return usuario.iniciarViagem(veiculo, estacaoPartida);
+        return usuario.iniciarViagem(veiculo, estacaoPartida, dataInicio);
     }
 
     public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada) {
+        return encerrarViagem(usuario, estacaoChegada, null);
+    }
+
+    // Encerra a viagem na data/hora informada (null = agora)
+    public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada, LocalDateTime dataFim) {
         if (usuario == null || estacaoChegada == null) {
             throw new IllegalArgumentException("Usuário e estação de chegada devem ser informados.");
         }
@@ -367,7 +378,11 @@ public class Plataforma implements Serializable {
             throw new IllegalStateException("O usuário não possui viagem em andamento.");
         }
 
-        viagem.encerrarViagem(estacaoChegada);
+        if (dataFim == null) {
+            viagem.encerrarViagem(estacaoChegada);
+        } else {
+            viagem.encerrarViagem(estacaoChegada, dataFim);
+        }
         return viagem;
     }
 

@@ -3,6 +3,7 @@ package model;
 import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,6 +94,11 @@ public class Usuario implements Extratavel, Serializable {
     }
 
     public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida) {
+        return iniciarViagem(veiculo, estacaoPartida, LocalDateTime.now());
+    }
+
+    // Inicia a viagem na data/hora informada
+    public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio) {
 
         if (contaAtiva == false){
             throw new IllegalArgumentException("Não é possível inicar uma viagem com a conta do usuário inativa");
@@ -108,7 +114,7 @@ public class Usuario implements Extratavel, Serializable {
             return false;
         }
 
-        Viagem viagem = new Viagem(this, veiculo, estacaoPartida);
+        Viagem viagem = new Viagem(this, veiculo, estacaoPartida, dataInicio);
         addViagem(viagem);
         return true;
     }

@@ -51,7 +51,7 @@ public class JanelaPrincipal extends JFrame {
         btnEstacoes.addActionListener(e -> new EstacaoUi(plataforma, arquivo).setVisible(true));
         btnVeiculos.addActionListener(e -> new VeiculoUi(plataforma, arquivo).setVisible(true));
         btnUsuarios.addActionListener(e -> new UsuarioUi(plataforma, arquivo).setVisible(true));
-        btnViagens.setEnabled(false);
+        btnViagens.addActionListener(e -> new ViagemUi(plataforma, arquivo).setVisible(true));
         btnExtrato.setEnabled(false);
         btnFaturamento.setEnabled(false);
 
