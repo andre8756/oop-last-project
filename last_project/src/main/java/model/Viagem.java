@@ -1,5 +1,12 @@
 package model;
 
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.EstacaoSemVagasException;
+import model.Exceptions.SaldoInsuficienteException;
+import model.Exceptions.VeiculoIndisponivelException;
+import model.Exceptions.ViagemNaoEstaEmAndamentoException;
+import model.Enums.StatusVeiculo;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,8 +33,12 @@ public class Viagem implements Serializable {
 
     Viagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida){
 
-        if(usuario == null || !usuario.isContaAtiva()){
-            throw new IllegalArgumentException("Usuário não pode estar inativo para inicar uma viagem.");
+        if (usuario == null) {
+            throw new IllegalArgumentException("Usuário não pode ser nulo.");
+        }
+        if (!usuario.isContaAtiva()) {
+            throw new ContaInativaException(
+                    "Não é possível iniciar uma viagem com a conta inativa.");
         }
 
         if(veiculo == null){
@@ -39,16 +50,24 @@ public class Viagem implements Serializable {
         }
 
         if (!estacaoPartida.possuiVeiculo(veiculo.getCodigo())) {
-            throw new IllegalArgumentException("A estação de partida não possui este veículo!");
+            throw new VeiculoIndisponivelException(
+                    "O veículo não está disponível na estação de partida.");
+        }
+
+        if (veiculo.getStatus() != StatusVeiculo.DISPONIVEL) {
+            throw new VeiculoIndisponivelException(
+                    "O veículo não está disponível para iniciar uma viagem.");
         }
 
         if(usuario.getCarteira().getSaldo() < 5){
-            throw new IllegalArgumentException("O usuário precisa ter pelo menos R$ 05,00 em créditos para iniciar a viagem");
+            throw new SaldoInsuficienteException(
+                    "É necessário ter pelo menos R$ 5,00 de saldo para iniciar uma viagem.");
         }
 
         if(veiculo instanceof Eletrico){
             if(((Eletrico) veiculo).getBateria().getCarga() < 20){
-                throw new IllegalArgumentException("Veiculo elétrico não possui carga mínima para viagem!");
+                throw new VeiculoIndisponivelException(
+                        "O veículo elétrico não possui a carga mínima para iniciar uma viagem.");
             }
         }
 
@@ -67,7 +86,8 @@ public class Viagem implements Serializable {
     public boolean encerrarViagem(Estacao estacaoChegada){
 
         if(!isEmAndamento()){
-            throw new IllegalArgumentException("Esta viagem já foi encerrada!");
+            throw new ViagemNaoEstaEmAndamentoException(
+                    "A viagem já foi encerrada e não pode ser encerrada novamente.");
         }
 
         if(estacaoChegada == null){
@@ -76,7 +96,8 @@ public class Viagem implements Serializable {
 
         // esse vai verificar se tem vaga na estacaoChegada
         if(!estacaoChegada.possuiVagaDisponivel()){
-            throw new IndexOutOfBoundsException("A estação de chegada não tem vagas disponíveis!");
+            throw new EstacaoSemVagasException(
+                    "A estação de chegada não possui vagas disponíveis.");
         }
 
         LocalDateTime dataFim = LocalDateTime.now();
@@ -88,6 +109,11 @@ public class Viagem implements Serializable {
         // faz o calculo para so depois atribuir a variavel
         double calcularValorTotal = calcularValorTotal(
                 Duration.between(dataInicio, dataFim).toMinutes());
+
+        if (calcularValorTotal > usuario.getCarteira().getSaldo()) {
+            throw new SaldoInsuficienteException(
+                    "Saldo insuficiente para pagar o valor da viagem.");
+        }
 
         // adiciona o veiculo e ja faz a validacao
         if(!estacaoChegada.estacionarVeiculo(veiculo)){

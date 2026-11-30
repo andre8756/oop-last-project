@@ -1,5 +1,6 @@
 package model;
 
+import model.Exceptions.SaldoInsuficienteException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -111,14 +112,13 @@ class CarteiraTest {
     }
 
     @Test
-    @DisplayName("CAR-12 - permitir debito acima do saldo")
-    void CAR_12_permitirDebitoAcimaDoSaldo() {
+    @DisplayName("CAR-12 - rejeitar debito acima do saldo")
+    void CAR_12_rejeitarDebitoAcimaDoSaldo() {
         Carteira carteira = new Carteira(5.00);
 
-        boolean debitada = carteira.debitar(8.00);
-
-        assertTrue(debitada);
-        assertEquals(-3.00, carteira.getSaldo(), 0.001);
+        assertThrows(SaldoInsuficienteException.class, () -> carteira.debitar(8.00));
+        assertEquals(5.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
     }
 
     @Test

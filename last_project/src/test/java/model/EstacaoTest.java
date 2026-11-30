@@ -1,5 +1,6 @@
 package model;
 
+import model.Exceptions.EstacaoSemVagasException;
 import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -109,12 +110,13 @@ class EstacaoTest {
     }
 
     @Test
-    @DisplayName("EST-13 - nao estacionar quando nao ha vagas")
-    void EST_13_naoEstacionarQuandoNaoHaVagas() {
+    @DisplayName("EST-13 - rejeitar estacionamento quando nao ha vagas")
+    void EST_13_rejeitarEstacionamentoQuandoNaoHaVagas() {
         Estacao estacao = novaEstacao(1);
         estacao.estacionarVeiculo(new BicicletaMecanica("Urbana"));
 
-        assertFalse(estacao.estacionarVeiculo(new BicicletaMecanica("Urbana 2")));
+        assertThrows(EstacaoSemVagasException.class,
+                () -> estacao.estacionarVeiculo(new BicicletaMecanica("Urbana 2")));
         assertEquals(1, estacao.getQuantidadeVeiculos());
     }
 

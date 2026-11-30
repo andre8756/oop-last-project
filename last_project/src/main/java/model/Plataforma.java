@@ -1,5 +1,10 @@
 package model;
 
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.PeriodoFaturamentoInvalidoException;
+import model.Exceptions.PlanoEmUsoException;
+import model.Exceptions.UsuarioComViagemEmAndamentoException;
+import model.Exceptions.ViagemNaoEstaEmAndamentoException;
 import model.Enums.StatusVeiculo;
 import model.Enums.TipoVeiculo;
 
@@ -160,13 +165,18 @@ public class Plataforma implements Serializable {
         return usuarios.add(usuario);}
 
     public boolean removerUsuario(Usuario usuario) {
-        if (usuario == null || !usuario.isContaAtiva()) {
+        if (usuario == null) {
             return false;
         }
 
         Usuario usuarioCadastrado = buscarUsuarioPorCpf(usuario.getCpf());
-        if (usuarioCadastrado == null || usuarioCadastrado != usuario || usuarioCadastrado.possuiViagemEmAndamento()) {
+        if (usuarioCadastrado == null || usuarioCadastrado != usuario
+                || !usuarioCadastrado.isContaAtiva()) {
             return false;
+        }
+        if (usuarioCadastrado.possuiViagemEmAndamento()) {
+            throw new UsuarioComViagemEmAndamentoException(
+                    "Não é possível remover um usuário com viagem em andamento.");
         }
 
         usuario.setContaAtiva(false);
@@ -274,7 +284,8 @@ public class Plataforma implements Serializable {
         // Não remove um plano que ainda está associado a algum usuário.
         for (Usuario usuario : usuarios) {
             if (usuario.getPlano().getNome().equalsIgnoreCase(planoCadastrado.getNome())) {
-                return false;
+                throw new PlanoEmUsoException(
+                        "Não é possível remover um plano associado a usuários.");
             }
         }
 
@@ -302,7 +313,8 @@ public class Plataforma implements Serializable {
         }
 
         if(!usuario.isContaAtiva()) {
-            throw new IllegalArgumentException("Usuário não possui conta ativa para inicar a viagem!");
+            throw new ContaInativaException(
+                    "Não é possível iniciar uma viagem com a conta inativa.");
         }
 
         if(!estacoes.contains(estacaoPartida)) {
@@ -337,7 +349,8 @@ public class Plataforma implements Serializable {
 
         Viagem viagem = usuario.getViagemEmAndamento();
         if (viagem == null) {
-            throw new IllegalStateException("O usuário não possui viagem em andamento.");
+            throw new ViagemNaoEstaEmAndamentoException(
+                    "O usuário não possui uma viagem em andamento para encerrar.");
         }
 
         viagem.encerrarViagem(estacaoChegada);
@@ -368,10 +381,12 @@ public class Plataforma implements Serializable {
 
     public RelatorioFaturamento consultarFaturamento(LocalDate dataInicial, LocalDate dataFinal) {
         if (dataInicial == null || dataFinal == null) {
-            throw new IllegalArgumentException("As datas inicial e final devem ser informadas.");
+            throw new PeriodoFaturamentoInvalidoException(
+                    "As datas inicial e final do faturamento devem ser informadas.");
         }
         if (dataInicial.isAfter(dataFinal)) {
-            throw new IllegalArgumentException("A data inicial não pode ser posterior à data final.");
+            throw new PeriodoFaturamentoInvalidoException(
+                    "A data inicial do faturamento não pode ser posterior à data final.");
         }
 
         Map<TipoVeiculo, Long> quantidades = new EnumMap<>(TipoVeiculo.class);

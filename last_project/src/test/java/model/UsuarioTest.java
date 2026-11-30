@@ -1,5 +1,9 @@
 package model;
 
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.SaldoInsuficienteException;
+import model.Exceptions.UsuarioComViagemEmAndamentoException;
+import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -103,12 +107,13 @@ class UsuarioTest {
     }
 
     @Test
-    @DisplayName("USU-10 - recusar plano sem saldo suficiente")
-    void USU_10_recusarPlanoSemSaldoSuficiente() {
+    @DisplayName("USU-10 - rejeitar plano sem saldo suficiente")
+    void USU_10_rejeitarPlanoSemSaldoSuficiente() {
         Usuario usuario = novoUsuario(39.99);
         Plano planoAtual = usuario.getPlano();
 
-        assertFalse(usuario.mudarPlano(new PlanoMensal()));
+        assertThrows(SaldoInsuficienteException.class,
+                () -> usuario.mudarPlano(new PlanoMensal()));
         assertSame(planoAtual, usuario.getPlano());
         assertEquals(39.99, usuario.getCarteira().getSaldo(), 0.001);
     }
@@ -179,20 +184,22 @@ class UsuarioTest {
     }
 
     @Test
-    @DisplayName("USU-17 - recusar viagem com saldo abaixo do minimo")
-    void USU_17_recusarViagemComSaldoAbaixoDoMinimo() {
+    @DisplayName("USU-17 - rejeitar viagem com saldo abaixo do minimo")
+    void USU_17_rejeitarViagemComSaldoAbaixoDoMinimo() {
         Usuario usuario = novoUsuario(4.99);
         Estacao partida = novaEstacao(1);
         BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
         partida.estacionarVeiculo(veiculo);
 
-        assertFalse(usuario.iniciarViagem(veiculo, partida));
+        assertThrows(SaldoInsuficienteException.class,
+                () -> usuario.iniciarViagem(veiculo, partida));
         assertTrue(usuario.getViagens().isEmpty());
+        assertEquals(4.99, usuario.getCarteira().getSaldo(), 0.001);
     }
 
     @Test
-    @DisplayName("USU-18 - recusar segunda viagem em andamento")
-    void USU_18_recusarSegundaViagemEmAndamento() {
+    @DisplayName("USU-18 - rejeitar segunda viagem em andamento")
+    void USU_18_rejeitarSegundaViagemEmAndamento() {
         Usuario usuario = novoUsuario(10.00);
         Estacao partida = novaEstacao(2);
         BicicletaMecanica primeira = new BicicletaMecanica("Urbana");
@@ -201,32 +208,35 @@ class UsuarioTest {
         partida.estacionarVeiculo(segunda);
         usuario.iniciarViagem(primeira, partida);
 
-        assertFalse(usuario.iniciarViagem(segunda, partida));
+        assertThrows(UsuarioComViagemEmAndamentoException.class,
+                () -> usuario.iniciarViagem(segunda, partida));
         assertEquals(1, usuario.getViagens().size());
     }
 
     @Test
-    @DisplayName("USU-19 - recusar veiculo indisponivel")
-    void USU_19_recusarVeiculoIndisponivel() {
+    @DisplayName("USU-19 - rejeitar veiculo indisponivel")
+    void USU_19_rejeitarVeiculoIndisponivel() {
         Usuario usuario = novoUsuario(5.00);
         Estacao partida = novaEstacao(1);
         BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
         partida.estacionarVeiculo(veiculo);
         veiculo.enviarManutencao();
 
-        assertFalse(usuario.iniciarViagem(veiculo, partida));
+        assertThrows(VeiculoIndisponivelException.class,
+                () -> usuario.iniciarViagem(veiculo, partida));
     }
 
     @Test
-    @DisplayName("USU-20 - recusar veiculo eletrico abaixo da carga minima")
-    void USU_20_recusarVeiculoEletricoAbaixoDaCargaMinima() {
+    @DisplayName("USU-20 - rejeitar veiculo eletrico abaixo da carga minima")
+    void USU_20_rejeitarVeiculoEletricoAbaixoDaCargaMinima() {
         Usuario usuario = novoUsuario(5.00);
         Estacao partida = novaEstacao(1);
         BicicletaEletrica veiculo = new BicicletaEletrica("Eletrica urbana");
         veiculo.consumirBateria(81);
         partida.estacionarVeiculo(veiculo);
 
-        assertFalse(usuario.iniciarViagem(veiculo, partida));
+        assertThrows(VeiculoIndisponivelException.class,
+                () -> usuario.iniciarViagem(veiculo, partida));
     }
 
     @Test
@@ -250,7 +260,7 @@ class UsuarioTest {
     void USU_21_exigirVeiculoPresenteNaEstacaoDePartida() {
         Usuario usuario = novoUsuario(5.00);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(VeiculoIndisponivelException.class,
                 () -> usuario.iniciarViagem(new BicicletaMecanica("Urbana"), novaEstacao(1)));
     }
 
@@ -291,7 +301,7 @@ class UsuarioTest {
         Plano planoAtual = usuario.getPlano();
         usuario.setContaAtiva(false);
 
-        assertThrows(IllegalArgumentException.class, () -> usuario.mudarPlano(new PlanoMensal()));
+        assertThrows(ContaInativaException.class, () -> usuario.mudarPlano(new PlanoMensal()));
         assertSame(planoAtual, usuario.getPlano());
         assertEquals(40.00, usuario.getCarteira().getSaldo(), 0.001);
     }
@@ -305,7 +315,7 @@ class UsuarioTest {
         partida.estacionarVeiculo(veiculo);
         usuario.setContaAtiva(false);
 
-        assertThrows(IllegalArgumentException.class, () -> usuario.iniciarViagem(veiculo, partida));
+        assertThrows(ContaInativaException.class, () -> usuario.iniciarViagem(veiculo, partida));
         assertTrue(usuario.getViagens().isEmpty());
         assertEquals(StatusVeiculo.DISPONIVEL, veiculo.getStatus());
     }

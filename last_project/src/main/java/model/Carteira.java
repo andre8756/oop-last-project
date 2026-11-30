@@ -1,5 +1,7 @@
 package model;
 
+import model.Exceptions.SaldoInsuficienteException;
+
 import java.io.Serializable;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -38,6 +40,10 @@ public class Carteira implements Extratavel, Serializable {
     public boolean debitar(double valor){
         if (valor <= 0){
             throw new IllegalArgumentException("Erro: Valor de debito inválido");
+        }
+        if (valor > saldo) {
+            throw new SaldoInsuficienteException(
+                    "Saldo insuficiente para realizar o débito.");
         }
         saldo-= valor;
         operacoes.add(new Operacao(valor, false, saldo));

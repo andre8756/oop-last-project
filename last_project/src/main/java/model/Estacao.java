@@ -1,5 +1,7 @@
 package model;
 
+import model.Exceptions.EstacaoSemVagasException;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -39,12 +41,13 @@ public class Estacao implements Serializable {
             throw new IllegalArgumentException("Veículo não pode ser nulo!");
         }
 
-        if (!possuiVagaDisponivel()) {
+        if (frota.contains(veiculo)) {
             return false;
         }
 
-        if (frota.contains(veiculo)) {
-            return false;
+        if (!possuiVagaDisponivel()) {
+            throw new EstacaoSemVagasException(
+                    "A estação não possui vagas disponíveis.");
         }
 
         veiculo.disponibilizarVeiculo();

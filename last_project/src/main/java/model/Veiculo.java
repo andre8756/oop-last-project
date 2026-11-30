@@ -1,5 +1,6 @@
 package model;
 
+import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 import model.Enums.TipoVeiculo;
 import java.io.Serializable;
@@ -36,7 +37,8 @@ public abstract class Veiculo implements Serializable {
 
     public void enviarManutencao(){
         if(status == StatusVeiculo.EM_USO){
-            throw new IllegalStateException("Um veículo em uso não pode ser enviado para manutenção!");
+            throw new VeiculoIndisponivelException(
+                    "Um veículo em uso não pode ser enviado para manutenção.");
         }
 
         status = StatusVeiculo.EM_MANUTENCAO;
@@ -48,7 +50,8 @@ public abstract class Veiculo implements Serializable {
 
     public void utilizarVeiculo(){
         if(status != StatusVeiculo.DISPONIVEL){
-            throw new IllegalStateException("Apenas veículos disponíveis podem ser utilizados!");
+            throw new VeiculoIndisponivelException(
+                    "Apenas veículos disponíveis podem ser utilizados.");
         }
 
         status = StatusVeiculo.EM_USO;
