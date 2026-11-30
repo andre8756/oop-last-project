@@ -1,20 +1,10 @@
 package model;
 
-import model.Enums.TipoVeiculo;
-import model.Exceptions.ContaInativaException;
-import model.Exceptions.PeriodoFaturamentoInvalidoException;
-import model.Exceptions.PlanoEmUsoException;
-import model.Exceptions.UsuarioComViagemEmAndamentoException;
-import model.Exceptions.ViagemNaoEstaEmAndamentoException;
 import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.Map;
 
 public class Plataforma implements Serializable {
 
@@ -198,18 +188,13 @@ public class Plataforma implements Serializable {
         return usuarios.add(usuario);}
 
     public boolean removerUsuario(Usuario usuario) {
-        if (usuario == null) {
+        if (usuario == null || !usuario.isContaAtiva()) {
             return false;
         }
 
         Usuario usuarioCadastrado = buscarUsuarioPorCpf(usuario.getCpf());
-        if (usuarioCadastrado == null || usuarioCadastrado != usuario
-                || !usuarioCadastrado.isContaAtiva()) {
+        if (usuarioCadastrado == null || usuarioCadastrado != usuario || usuarioCadastrado.possuiViagemEmAndamento()) {
             return false;
-        }
-        if (usuarioCadastrado.possuiViagemEmAndamento()) {
-            throw new UsuarioComViagemEmAndamentoException(
-                    "Não é possível remover um usuário com viagem em andamento.");
         }
 
         usuario.setContaAtiva(false);
@@ -317,8 +302,7 @@ public class Plataforma implements Serializable {
         // Não remove um plano que ainda está associado a algum usuário.
         for (Usuario usuario : usuarios) {
             if (usuario.getPlano().getNome().equalsIgnoreCase(planoCadastrado.getNome())) {
-                throw new PlanoEmUsoException(
-                        "Não é possível remover um plano associado a usuários.");
+                return false;
             }
         }
 
@@ -351,8 +335,7 @@ public class Plataforma implements Serializable {
         }
 
         if(!usuario.isContaAtiva()) {
-            throw new ContaInativaException(
-                    "Não é possível iniciar uma viagem com a conta inativa.");
+            throw new IllegalArgumentException("Usuário não possui conta ativa para inicar a viagem!");
         }
 
         if(!estacoes.contains(estacaoPartida)) {
@@ -392,8 +375,7 @@ public class Plataforma implements Serializable {
 
         Viagem viagem = usuario.getViagemEmAndamento();
         if (viagem == null) {
-            throw new ViagemNaoEstaEmAndamentoException(
-                    "O usuário não possui uma viagem em andamento para encerrar.");
+            throw new IllegalStateException("O usuário não possui viagem em andamento.");
         }
 
         if (dataFim == null) {
@@ -426,57 +408,4 @@ public class Plataforma implements Serializable {
         return todasAsViagens;
     }
 
-    public RelatorioFaturamento consultarFaturamento(LocalDate dataInicial, LocalDate dataFinal) {
-        if (dataInicial == null || dataFinal == null) {
-            throw new PeriodoFaturamentoInvalidoException(
-                    "As datas inicial e final do faturamento devem ser informadas.");
-        }
-        if (dataInicial.isAfter(dataFinal)) {
-            throw new PeriodoFaturamentoInvalidoException(
-                    "A data inicial do faturamento não pode ser posterior à data final.");
-        }
-
-        Map<TipoVeiculo, Long> quantidades = new EnumMap<>(TipoVeiculo.class);
-        Map<TipoVeiculo, BigDecimal> valores = new EnumMap<>(TipoVeiculo.class);
-        for (TipoVeiculo tipo : TipoVeiculo.values()) {
-            quantidades.put(tipo, 0L);
-            valores.put(tipo, BigDecimal.ZERO);
-        }
-
-        long quantidadeTotal = 0;
-        BigDecimal valorTotal = BigDecimal.ZERO;
-
-        for (Viagem viagem : getViagens()) {
-            if (viagem.isEmAndamento()) {
-                continue;
-            }
-
-            LocalDate dataEncerramento = viagem.getDataFim().toLocalDate();
-            if (dataEncerramento.isBefore(dataInicial) || dataEncerramento.isAfter(dataFinal)) {
-                continue;
-            }
-
-            TipoVeiculo tipo = switch (viagem.getVeiculo().getTipo()) {
-                case BicicletaMecanica.TIPO -> TipoVeiculo.BICICLETA_MECANICA;
-                case BicicletaEletrica.TIPO -> TipoVeiculo.BICICLETA_ELETRICA;
-                case PatineteEletrico.TIPO -> TipoVeiculo.PATINETE_ELETRICO;
-                default -> throw new IllegalStateException(
-                        "Tipo de veículo não reconhecido: " + viagem.getVeiculo().getTipo());
-            };
-            BigDecimal valorViagem = BigDecimal.valueOf(viagem.getValorTotal());
-
-            quantidades.put(tipo, quantidades.get(tipo) + 1);
-            valores.put(tipo, valores.get(tipo).add(valorViagem));
-            quantidadeTotal++;
-            valorTotal = valorTotal.add(valorViagem);
-        }
-
-        Map<TipoVeiculo, ResumoFaturamento> resumoPorTipo = new EnumMap<>(TipoVeiculo.class);
-        for (TipoVeiculo tipo : TipoVeiculo.values()) {
-            resumoPorTipo.put(tipo, new ResumoFaturamento(
-                    quantidades.get(tipo), valores.get(tipo)));
-        }
-
-        return new RelatorioFaturamento(resumoPorTipo, quantidadeTotal, valorTotal);
-    }
 }
