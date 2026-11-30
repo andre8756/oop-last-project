@@ -1,6 +1,7 @@
 package model;
 
 import model.Enums.StatusVeiculo;
+import model.Enums.TipoVeiculo;
 import java.io.Serializable;
 
 public abstract class Veiculo implements Serializable {
@@ -22,6 +23,8 @@ public abstract class Veiculo implements Serializable {
 
     // Vai retornar a taxa de desbloqueio do veiculo
     public abstract double taxaDesbloqueio();
+
+    public abstract TipoVeiculo getTipo();
 
     // Metodo que ira retornar o valor que o veiculo custa por minuto
     public abstract double valorMinuto();

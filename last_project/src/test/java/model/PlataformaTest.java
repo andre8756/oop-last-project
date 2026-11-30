@@ -1,8 +1,12 @@
 package model;
 
 import model.Enums.StatusVeiculo;
+import model.Enums.TipoVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -419,6 +423,108 @@ class PlataformaTest {
     }
 
     @Test
+    @DisplayName("PLT-48 - consultar faturamento por tipo no periodo informado")
+    void PLT_48_consultarFaturamentoPorTipoNoPeriodoInformado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Viagem bicicletaMecanica = registrarViagem(
+                plataforma, "12345678901", new BicicletaMecanica("Urbana"), true);
+        Viagem bicicletaEletrica = registrarViagem(
+                plataforma, "12345678902", new BicicletaEletrica("Eletrica"), true);
+        Viagem patineteEletrico = registrarViagem(
+                plataforma, "12345678903", new PatineteEletrico("Urbano"), true);
+        registrarViagem(plataforma, "12345678904", new BicicletaMecanica("Em uso"), false);
+
+        LocalDate dataInicial = LocalDate.now().minusDays(1);
+        LocalDate dataFinal = LocalDate.now().plusDays(1);
+        RelatorioFaturamento relatorio =
+                plataforma.consultarFaturamento(dataInicial, dataFinal);
+
+        assertEquals(3, relatorio.getQuantidadeTotal());
+        assertEquals(1, relatorio.getResumoPorTipo()
+                .get(TipoVeiculo.BICICLETA_MECANICA).getQuantidadeViagens());
+        assertEquals(1, relatorio.getResumoPorTipo()
+                .get(TipoVeiculo.BICICLETA_ELETRICA).getQuantidadeViagens());
+        assertEquals(1, relatorio.getResumoPorTipo()
+                .get(TipoVeiculo.PATINETE_ELETRICO).getQuantidadeViagens());
+        assertEquals(0, relatorio.getResumoPorTipo()
+                .get(TipoVeiculo.BICICLETA_MECANICA).getValorArrecadado()
+                .compareTo(BigDecimal.valueOf(bicicletaMecanica.getValorTotal())));
+        assertEquals(0, relatorio.getResumoPorTipo()
+                .get(TipoVeiculo.BICICLETA_ELETRICA).getValorArrecadado()
+                .compareTo(BigDecimal.valueOf(bicicletaEletrica.getValorTotal())));
+        assertEquals(0, relatorio.getResumoPorTipo()
+                .get(TipoVeiculo.PATINETE_ELETRICO).getValorArrecadado()
+                .compareTo(BigDecimal.valueOf(patineteEletrico.getValorTotal())));
+        BigDecimal valorTotalEsperado = BigDecimal.valueOf(bicicletaMecanica.getValorTotal())
+                .add(BigDecimal.valueOf(bicicletaEletrica.getValorTotal()))
+                .add(BigDecimal.valueOf(patineteEletrico.getValorTotal()));
+        assertEquals(0, relatorio.getValorTotal().compareTo(valorTotalEsperado));
+    }
+
+    @Test
+    @DisplayName("PLT-49 - retornar valores zerados quando nao ha viagens no periodo")
+    void PLT_49_retornarValoresZeradosQuandoNaoHaViagensNoPeriodo() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        registrarViagem(plataforma, "12345678905", new BicicletaMecanica("Urbana"), true);
+
+        LocalDate dataSemViagens = LocalDate.now().plusDays(7);
+        RelatorioFaturamento relatorio =
+                plataforma.consultarFaturamento(dataSemViagens, dataSemViagens);
+
+        assertEquals(0, relatorio.getQuantidadeTotal());
+        assertEquals(0, relatorio.getValorTotal().compareTo(BigDecimal.ZERO));
+        for (ResumoFaturamento resumo : relatorio.getResumoPorTipo().values()) {
+            assertEquals(0, resumo.getQuantidadeViagens());
+            assertEquals(0, resumo.getValorArrecadado().compareTo(BigDecimal.ZERO));
+        }
+    }
+
+    @Test
+    @DisplayName("PLT-50 - rejeitar periodo de faturamento invalido")
+    void PLT_50_rejeitarPeriodoDeFaturamentoInvalido() {
+        Plataforma plataforma = new Plataforma();
+        LocalDate data = LocalDate.now();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.consultarFaturamento(null, data));
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.consultarFaturamento(data, null));
+    }
+
+    @Test
+    @DisplayName("PLT-51 - rejeitar periodo com data final anterior a inicial")
+    void PLT_51_rejeitarPeriodoComDataFinalAnteriorAInicial() {
+        Plataforma plataforma = new Plataforma();
+        LocalDate dataInicial = LocalDate.now();
+        LocalDate dataFinal = dataInicial.minusDays(1);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.consultarFaturamento(dataInicial, dataFinal));
+    }
+
+    @Test
+    @DisplayName("PLT-52 - incluir datas limites do periodo")
+    void PLT_52_incluirDatasLimitesDoPeriodo() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Viagem primeiraViagem = registrarViagem(
+                plataforma, "12345678906", new BicicletaMecanica("Primeira"), true);
+        Viagem ultimaViagem = registrarViagem(
+                plataforma, "12345678907", new BicicletaEletrica("Ultima"), true);
+
+        LocalDate dataInicial = primeiraViagem.getDataFim().toLocalDate();
+        LocalDate dataFinal = ultimaViagem.getDataFim().toLocalDate();
+        LocalDate limiteInferior = dataInicial.isBefore(dataFinal) ? dataInicial : dataFinal;
+        LocalDate limiteSuperior = dataInicial.isAfter(dataFinal) ? dataInicial : dataFinal;
+        RelatorioFaturamento relatorio =
+                plataforma.consultarFaturamento(limiteInferior, limiteSuperior);
+
+        assertEquals(2, relatorio.getQuantidadeTotal());
+        assertEquals(0, relatorio.getValorTotal().compareTo(
+                BigDecimal.valueOf(primeiraViagem.getValorTotal())
+                        .add(BigDecimal.valueOf(ultimaViagem.getValorTotal()))));
+    }
+
+    @Test
     @DisplayName("PLT-37 - enviar veiculo cadastrado para manutencao")
     void PLT_37_enviarVeiculoCadastradoParaManutencao() {
         Plataforma plataforma = new Plataforma();
@@ -569,6 +675,24 @@ class PlataformaTest {
 
     private static BicicletaMecanica novaBicicleta() {
         return new BicicletaMecanica("Urbana");
+    }
+
+    private static Viagem registrarViagem(Plataforma plataforma, String cpf,
+                                          Veiculo veiculo, boolean encerrar) {
+        Usuario usuario = novoUsuario(cpf, new PlanoAvulso());
+        assertTrue(plataforma.cadastrarUsuario(usuario));
+
+        Estacao partida = novaEstacao(2);
+        assertTrue(plataforma.cadastrarVeiculo(veiculo, partida));
+        assertTrue(plataforma.iniciarViagem(usuario, veiculo, partida));
+
+        if (!encerrar) {
+            return usuario.getViagemEmAndamento();
+        }
+
+        Estacao chegada = novaEstacao(2);
+        assertTrue(plataforma.cadastrarEstacao(chegada));
+        return plataforma.encerrarViagem(usuario, chegada);
     }
 
     private static class PlanoTeste extends Plano {

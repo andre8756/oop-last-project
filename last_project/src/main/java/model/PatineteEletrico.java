@@ -1,5 +1,7 @@
 package model;
 
+import model.Enums.TipoVeiculo;
+
 public class PatineteEletrico extends Eletrico {
     private static final double TAXA_DESBLOQUEIO = 3.00;
     private static final double VALOR_MINUTO = 0.40;
@@ -11,6 +13,9 @@ public class PatineteEletrico extends Eletrico {
 
     @Override
     public double taxaDesbloqueio() { return TAXA_DESBLOQUEIO; }
+
+    @Override
+    public TipoVeiculo getTipo() { return TipoVeiculo.PATINETE_ELETRICO; }
 
     @Override
     public double valorMinuto() { return VALOR_MINUTO; }
