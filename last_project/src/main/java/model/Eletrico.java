@@ -73,6 +73,11 @@ public abstract class Eletrico extends Veiculo {
     }
 
     @Override
+    public boolean possuiCargaMinimaParaViagem() {
+        return getCargaBateria() >= CARGA_MINIMA_VIAGEM;
+    }
+
+    @Override
     public String getDescricaoBateria() {
         return getCargaBateria() + "%";
     }

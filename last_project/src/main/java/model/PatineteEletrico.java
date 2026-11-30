@@ -1,5 +1,7 @@
 package model;
 
+import model.Enums.TipoVeiculo;
+
 public class PatineteEletrico extends Eletrico {
     private static final long serialVersionUID = 1L;
 
@@ -23,6 +25,11 @@ public class PatineteEletrico extends Eletrico {
 
     @Override
     public String getTipo() { return TIPO; }
+
+    @Override
+    public TipoVeiculo getCategoria() {
+        return TipoVeiculo.PATINETE_ELETRICO;
+    }
 
     @Override
     public boolean aceitaDesconto() {

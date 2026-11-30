@@ -1,14 +1,13 @@
 
 package view;
 
-import model.Eletrico;
-import model.Enums.StatusVeiculo;
 import model.Estacao;
 import model.Plataforma;
 import model.PlataformaArquivo;
 import model.Usuario;
 import model.Veiculo;
 import model.Viagem;
+import model.Exceptions.RegraNegocioException;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -89,14 +88,12 @@ public class ViagemUi extends JFrame {
         pnlLinha1.add(criarCampo("Estação de partida:", cmbPartida));
         pnlLinha1.add(criarCampo("Veículo:", cmbVeiculo));
 
-        // Segunda linha: data/hora de início
         JPanel pnlLinha2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
 
         pnlLinha2.add(new JLabel("Início (dd/mm/aaaa hh:mm):"));
         pnlLinha2.add(txtInicio);
         pnlLinha2.add(btnIniciar);
 
-        // Terceira linha: encerrar viagem
         JPanel pnlLinha3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
 
         pnlLinha3.add(new JLabel("Estação de chegada:"));
@@ -124,17 +121,14 @@ public class ViagemUi extends JFrame {
         // Lista de viagens
         lstViagens.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // O botão começa desabilitado.
         btnEncerrar.setEnabled(false);
 
-        // Layout da janela
         setLayout(new BorderLayout());
 
         add(pnlFormulario, BorderLayout.NORTH);
         add(new JScrollPane(lstViagens), BorderLayout.CENTER);
         add(pnlRodape, BorderLayout.SOUTH);
 
-        // Eventos
         btnIniciar.addActionListener(e -> iniciar());
         btnEncerrar.addActionListener(e -> encerrar());
 
@@ -148,7 +142,7 @@ public class ViagemUi extends JFrame {
         // Trocar a estação de partida muda os veículos disponíveis
         cmbPartida.addActionListener(e -> atualizarVeiculos());
 
-        // Exibe o nome completo do veículo ao passar o mouse.
+        // Mostra o nome completo do veículo ao passar o mouse.
         cmbVeiculo.addActionListener(e -> {
             Object selecionado = cmbVeiculo.getSelectedItem();
 
@@ -157,7 +151,7 @@ public class ViagemUi extends JFrame {
             );
         });
 
-        // Quando a janela volta a ficar ativa, atualiza os dados
+        // Atualiza após alterações feitas em outras janelas.
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowActivated(WindowEvent e) {
@@ -175,7 +169,6 @@ public class ViagemUi extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    // Cria um campo com o rótulo acima do componente.
     private JPanel criarCampo(String titulo, JComboBox<String> combo) {
 
         JPanel painel = new JPanel(new BorderLayout(0, 4));
@@ -185,10 +178,6 @@ public class ViagemUi extends JFrame {
 
         return painel;
     }
-
-    // =========================
-    // INICIAR VIAGEM
-    // =========================
 
     private void iniciar() {
 
@@ -213,7 +202,8 @@ public class ViagemUi extends JFrame {
             LocalDateTime inicio = lerDataHora(txtInicio.getText(), "início");
 
             if (!plataforma.iniciarViagem(usuario, veiculo, partida, inicio)) {
-                throw new IllegalStateException(motivoDaRecusa(usuario, veiculo));
+                throw new IllegalStateException(
+                        "A viagem não foi iniciada. Confira os cadastros selecionados.");
             }
 
             arquivo.salvar(plataforma);
@@ -232,7 +222,8 @@ public class ViagemUi extends JFrame {
                             + "\nInício: " + inicio.format(FORMATO)
             );
 
-        } catch (IllegalArgumentException | IllegalStateException | IndexOutOfBoundsException ex) {
+        } catch (RegraNegocioException | IllegalArgumentException
+                 | IllegalStateException | IndexOutOfBoundsException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -242,33 +233,6 @@ public class ViagemUi extends JFrame {
         }
     }
 
-    private String motivoDaRecusa(Usuario usuario, Veiculo veiculo) {
-
-        if (usuario.possuiViagemEmAndamento()) {
-            return "O usuário já possui uma viagem em andamento.";
-        }
-
-        if (usuario.getCarteira().getSaldo() < 5) {
-            return "Saldo insuficiente. É necessário pelo menos R$ 5,00 na carteira (saldo atual: "
-                    + dinheiro(usuario.getCarteira().getSaldo()) + ").";
-        }
-
-        if (veiculo.getStatus() != StatusVeiculo.DISPONIVEL) {
-            return "O veículo não está disponível (" + veiculo.getStatus().toString().replace('_', ' ') + ").";
-        }
-
-        if (veiculo instanceof Eletrico eletrico && eletrico.getCargaBateria() < 20) {
-            return "Carga insuficiente: o veículo elétrico está com " + eletrico.getCargaBateria()
-                    + "% e o mínimo para iniciar é 20%.";
-        }
-
-        return "Não foi possível iniciar a viagem.";
-    }
-
-    // =========================
-    // ENCERRAR VIAGEM
-    // =========================
-
     private void encerrar() {
 
         try {
@@ -277,10 +241,6 @@ public class ViagemUi extends JFrame {
 
             if (viagem == null) {
                 return;
-            }
-
-            if (!viagem.isEmAndamento()) {
-                throw new IllegalStateException("Esta viagem já foi encerrada.");
             }
 
             Estacao chegada = estacaoDoCombo(cmbChegada);
@@ -312,7 +272,8 @@ public class ViagemUi extends JFrame {
                             + "\nSaldo da carteira: " + dinheiro(encerrada.getUsuario().getCarteira().getSaldo())
             );
 
-        } catch (IllegalArgumentException | IllegalStateException | IndexOutOfBoundsException ex) {
+        } catch (RegraNegocioException | IllegalArgumentException
+                 | IllegalStateException | IndexOutOfBoundsException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -321,10 +282,6 @@ public class ViagemUi extends JFrame {
             mostrarErro("Viagem encerrada em memória, mas houve erro ao salvar: " + ex.getMessage());
         }
     }
-
-    // =========================
-    // CONTROLE DO BOTÃO
-    // =========================
 
     private void atualizarEstadoBotaoEncerrar() {
 
@@ -336,10 +293,6 @@ public class ViagemUi extends JFrame {
 
         btnEncerrar.setEnabled(podeEncerrar);
     }
-
-    // =========================
-    // MÉTODOS AUXILIARES
-    // =========================
 
     private void mostrarErro(String mensagem) {
 
@@ -404,10 +357,6 @@ public class ViagemUi extends JFrame {
 
         return plataforma.getEstacoes().get(indice);
     }
-
-    // =========================
-    // ATUALIZAR LISTA / COMBOS
-    // =========================
 
     private void atualizarTudo() {
 
@@ -547,7 +496,6 @@ public class ViagemUi extends JFrame {
             lstViagens.clearSelection();
         }
 
-        // Garante que o botão reflita a seleção atualizada.
         atualizarEstadoBotaoEncerrar();
     }
 }

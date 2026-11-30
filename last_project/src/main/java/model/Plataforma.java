@@ -5,6 +5,7 @@ import model.Enums.StatusVeiculo;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Map;
 
 public class Plataforma implements Serializable {
 
@@ -24,6 +25,7 @@ public class Plataforma implements Serializable {
 
     // ======================= VEICULOS =======================
 
+    // ======================= VEICULOS =======================
     public boolean enviarVeiculoParaManutencao(Veiculo veiculo) {
 
         if (veiculo == null) {
@@ -193,8 +195,13 @@ public class Plataforma implements Serializable {
         }
 
         Usuario usuarioCadastrado = buscarUsuarioPorCpf(usuario.getCpf());
-        if (usuarioCadastrado == null || usuarioCadastrado != usuario || usuarioCadastrado.possuiViagemEmAndamento()) {
+        if (usuarioCadastrado == null || usuarioCadastrado != usuario
+                || !usuarioCadastrado.isContaAtiva()) {
             return false;
+        }
+        if (usuarioCadastrado.possuiViagemEmAndamento()) {
+            throw new UsuarioComViagemEmAndamentoException(
+                    "Não é possível remover um usuário com viagem em andamento.");
         }
 
         usuario.setContaAtiva(false);
@@ -212,6 +219,16 @@ public class Plataforma implements Serializable {
             }
         }
         return null;
+    }
+
+    public void recarregarCarteira(Usuario usuario, double valor) {
+        if (usuario == null || buscarUsuarioPorCpf(usuario.getCpf()) != usuario) {
+            throw new IllegalArgumentException("Usuário não encontrado na plataforma.");
+        }
+        if (!usuario.isContaAtiva()) {
+            throw new ContaInativaException("Não é possível recarregar uma conta inativa.");
+        }
+        usuario.getCarteira().recarregar(valor);
     }
 
     public void reativarUsuario(Usuario usuario){
@@ -234,7 +251,6 @@ public class Plataforma implements Serializable {
     }
 
     // ======================= ESTACOES =======================
-
     public boolean cadastrarEstacao(Estacao estacao) {
         if (estacao == null) {
             throw new IllegalArgumentException("Estação não pode ser nula.");
@@ -273,8 +289,6 @@ public class Plataforma implements Serializable {
         return new ArrayList<>(estacoes);
     }
 
-    // ======================= PLANOS =======================
-
     public boolean cadastrarPlano(Plano plano) {
         if (plano == null) {
             throw new IllegalArgumentException("model.Plano não pode ser nulo.");
@@ -302,7 +316,8 @@ public class Plataforma implements Serializable {
         // Não remove um plano que ainda está associado a algum usuário.
         for (Usuario usuario : usuarios) {
             if (usuario.getPlano().getNome().equalsIgnoreCase(planoCadastrado.getNome())) {
-                return false;
+                throw new PlanoEmUsoException(
+                        "Não é possível remover um plano associado a usuários.");
             }
         }
 
@@ -322,8 +337,6 @@ public class Plataforma implements Serializable {
         return new ArrayList<>(planos);
     }
 
-    // ======================= VIAGENS =======================
-
     public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida) {
         return iniciarViagem(usuario, veiculo, estacaoPartida, LocalDateTime.now());
     }
@@ -335,7 +348,8 @@ public class Plataforma implements Serializable {
         }
 
         if(!usuario.isContaAtiva()) {
-            throw new IllegalArgumentException("Usuário não possui conta ativa para inicar a viagem!");
+            throw new ContaInativaException(
+                    "Não é possível iniciar uma viagem com a conta inativa.");
         }
 
         if(!estacoes.contains(estacaoPartida)) {
@@ -346,7 +360,7 @@ public class Plataforma implements Serializable {
         Veiculo veiculoCadastrado = buscarVeiculoPorId(veiculo.getCodigo());
         Estacao estacaoCadastrada = buscarEstacaoPorCodigo(estacaoPartida.getCodigo());
 
-        // Garante que os objetos recebidos são os próprios objetos administrados pela plataforma.
+        // A plataforma opera apenas sobre as instâncias que ela cadastrou.
         if (usuarioCadastrado != usuario || veiculoCadastrado != veiculo || estacaoCadastrada != estacaoPartida) {
             return false;
         }
@@ -375,7 +389,8 @@ public class Plataforma implements Serializable {
 
         Viagem viagem = usuario.getViagemEmAndamento();
         if (viagem == null) {
-            throw new IllegalStateException("O usuário não possui viagem em andamento.");
+            throw new ViagemNaoEstaEmAndamentoException(
+                    "O usuário não possui uma viagem em andamento para encerrar.");
         }
 
         if (dataFim == null) {
@@ -406,6 +421,54 @@ public class Plataforma implements Serializable {
         }
 
         return todasAsViagens;
+    }
+
+    public RelatorioFaturamento consultarFaturamento(LocalDate dataInicial, LocalDate dataFinal) {
+        if (dataInicial == null || dataFinal == null) {
+            throw new PeriodoFaturamentoInvalidoException(
+                    "As datas inicial e final do faturamento devem ser informadas.");
+        }
+        if (dataInicial.isAfter(dataFinal)) {
+            throw new PeriodoFaturamentoInvalidoException(
+                    "A data inicial do faturamento não pode ser posterior à data final.");
+        }
+
+        Map<TipoVeiculo, Long> quantidades = new EnumMap<>(TipoVeiculo.class);
+        Map<TipoVeiculo, BigDecimal> valores = new EnumMap<>(TipoVeiculo.class);
+        for (TipoVeiculo tipo : TipoVeiculo.values()) {
+            quantidades.put(tipo, 0L);
+            valores.put(tipo, BigDecimal.ZERO);
+        }
+
+        long quantidadeTotal = 0;
+        BigDecimal valorTotal = BigDecimal.ZERO;
+
+        for (Viagem viagem : getViagens()) {
+            if (viagem.isEmAndamento()) {
+                continue;
+            }
+
+            LocalDate dataEncerramento = viagem.getDataFim().toLocalDate();
+            if (dataEncerramento.isBefore(dataInicial) || dataEncerramento.isAfter(dataFinal)) {
+                continue;
+            }
+
+            TipoVeiculo tipo = viagem.getVeiculo().getCategoria();
+            BigDecimal valorViagem = BigDecimal.valueOf(viagem.getValorTotal());
+
+            quantidades.put(tipo, quantidades.get(tipo) + 1);
+            valores.put(tipo, valores.get(tipo).add(valorViagem));
+            quantidadeTotal++;
+            valorTotal = valorTotal.add(valorViagem);
+        }
+
+        Map<TipoVeiculo, ResumoFaturamento> resumoPorTipo = new EnumMap<>(TipoVeiculo.class);
+        for (TipoVeiculo tipo : TipoVeiculo.values()) {
+            resumoPorTipo.put(tipo, new ResumoFaturamento(
+                    quantidades.get(tipo), valores.get(tipo)));
+        }
+
+        return new RelatorioFaturamento(resumoPorTipo, quantidadeTotal, valorTotal);
     }
 
 }

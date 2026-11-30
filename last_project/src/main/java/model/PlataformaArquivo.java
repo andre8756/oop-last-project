@@ -43,7 +43,7 @@ public class PlataformaArquivo {
                         new FileOutputStream(caminhoArquivo.toFile())
                 ))) {
 
-            // Salva toda a plataforma e seu grafo de objetos.
+            // Salva toda a plataforma e seus objetos relacionados
             output.writeObject(plataforma);
         }
     }

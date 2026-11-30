@@ -33,7 +33,6 @@ public class Main {
     private static Plataforma carregar(PlataformaArquivo arquivo) {
         Path caminho = Path.of(ARQUIVO);
 
-        // Primeira execução: ainda não existe arquivo
         if (!Files.exists(caminho)) {
             return novaPlataforma();
         }

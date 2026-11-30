@@ -159,9 +159,6 @@ public class VeiculoUi extends JFrame {
     }
 
     // =========================
-    // CADASTRAR
-    // =========================
-
     private void cadastrar() {
 
         try {
@@ -211,6 +208,7 @@ public class VeiculoUi extends JFrame {
             );
 
         } catch (IllegalArgumentException | IllegalStateException ex) {
+        } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -231,10 +229,6 @@ public class VeiculoUi extends JFrame {
                 JOptionPane.ERROR_MESSAGE
         );
     }
-
-    // =========================
-    // EDITAR
-    // =========================
 
     private void editar() {
 
@@ -272,10 +266,6 @@ public class VeiculoUi extends JFrame {
         cmbEstacao.setSelectedIndex(plataforma.getEstacoes().indexOf(estacao));
     }
 
-    // =========================
-    // SALVAR ALTERAÇÕES
-    // =========================
-
     private void salvarAlteracoes() {
 
         if (veiculoEmEdicao == null) {
@@ -285,10 +275,8 @@ public class VeiculoUi extends JFrame {
 
         try {
 
-            // Atualiza o próprio objeto da plataforma (só o modelo pode mudar).
             veiculoEmEdicao.atualizarModelo(txtModelo.getText().trim());
 
-            // Salva os dados.
             arquivo.salvar(plataforma);
 
             int indice = indiceEmEdicao;
@@ -297,7 +285,7 @@ public class VeiculoUi extends JFrame {
 
             atualizarLista();
 
-            // Mantém o veículo selecionado.
+            // Reaplica a seleção depois de atualizar a lista.
             lstVeiculos.setSelectedIndex(indice);
 
             lblMensagem.setText("Veículo atualizado com sucesso!");
@@ -312,10 +300,6 @@ public class VeiculoUi extends JFrame {
         }
     }
 
-    // =========================
-    // CANCELAR EDIÇÃO
-    // =========================
-
     private void cancelarEdicao() {
 
         if (veiculoEmEdicao == null) {
@@ -327,7 +311,6 @@ public class VeiculoUi extends JFrame {
         lblMensagem.setText("Edição cancelada!");
     }
 
-    // Finaliza o processo de edição.
     private void finalizarEdicao() {
 
         veiculoEmEdicao = null;
@@ -337,10 +320,6 @@ public class VeiculoUi extends JFrame {
 
         configurarModoEdicao(false);
     }
-
-    // =========================
-    // REMOVER
-    // =========================
 
     private void remover() {
 
@@ -383,10 +362,6 @@ public class VeiculoUi extends JFrame {
         }
     }
 
-    // =========================
-    // OPERAÇÕES (manutenção, bateria, consulta)
-    // =========================
-
     private void enviarManutencao() {
 
         Veiculo veiculo = veiculoSelecionado();
@@ -408,7 +383,7 @@ public class VeiculoUi extends JFrame {
 
             lblMensagem.setText("Veículo enviado para manutenção!");
 
-        } catch (IllegalStateException | IllegalArgumentException ex) {
+        } catch (RegraNegocioException | IllegalStateException | IllegalArgumentException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -439,7 +414,7 @@ public class VeiculoUi extends JFrame {
 
             lblMensagem.setText("Veículo disponível novamente!");
 
-        } catch (IllegalStateException | IllegalArgumentException ex) {
+        } catch (RegraNegocioException | IllegalStateException | IllegalArgumentException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -470,7 +445,7 @@ public class VeiculoUi extends JFrame {
 
             lblMensagem.setText("Bateria recarregada para 100%!");
 
-        } catch (IllegalStateException | IllegalArgumentException ex) {
+        } catch (RegraNegocioException | IllegalStateException | IllegalArgumentException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -480,7 +455,6 @@ public class VeiculoUi extends JFrame {
         }
     }
 
-    // Requisito 6: veículos disponíveis em uma estação, com tipo e carga.
     private void consultarDisponiveis() {
 
         int indiceEstacao = cmbEstacao.getSelectedIndex();
@@ -524,7 +498,6 @@ public class VeiculoUi extends JFrame {
         );
     }
 
-    // Retorna o veículo selecionado na lista (ou avisa que falta selecionar).
     private Veiculo veiculoSelecionado() {
 
         int indice = lstVeiculos.getSelectedIndex();
@@ -536,10 +509,6 @@ public class VeiculoUi extends JFrame {
 
         return plataforma.getVeiculos().get(indice);
     }
-
-    // =========================
-    // ATUALIZAR LISTA / COMBO
-    // =========================
 
     private void atualizarLista() {
 
@@ -593,10 +562,6 @@ public class VeiculoUi extends JFrame {
         }
     }
 
-    // =========================
-    // CONTROLE DOS BOTÕES
-    // =========================
-
     private void configurarModoEdicao(boolean editando) {
 
         btnCadastrar.setEnabled(!editando);
@@ -617,10 +582,6 @@ public class VeiculoUi extends JFrame {
 
         lstVeiculos.setEnabled(!editando);
     }
-
-    // =========================
-    // LIMPAR CAMPOS
-    // =========================
 
     private void limparCampos() {
 

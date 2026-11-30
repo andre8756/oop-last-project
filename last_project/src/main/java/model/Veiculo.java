@@ -2,6 +2,7 @@ package model;
 
 import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
+import model.Enums.TipoVeiculo;
 import java.io.Serializable;
 
 public abstract class Veiculo implements Serializable {
@@ -21,10 +22,8 @@ public abstract class Veiculo implements Serializable {
         codigo = contadorVeiculo;
     }
 
-    // Vai retornar a taxa de desbloqueio do veiculo
     public abstract double taxaDesbloqueio();
 
-    // Metodo que ira retornar o valor que o veiculo custa por minuto
     public abstract double valorMinuto();
 
     // Por padrao o veiculo aceita desconto
@@ -34,6 +33,12 @@ public abstract class Veiculo implements Serializable {
 
     // Nome do tipo do veiculo, mostrado nas consultas (cada subclasse informa o seu)
     public abstract String getTipo();
+
+    public abstract TipoVeiculo getCategoria();
+
+    public boolean possuiCargaMinimaParaViagem() {
+        return true;
+    }
 
     // Texto da carga para exibicao; veiculo mecanico nao tem bateria,
     // e os eletricos sobrescrevem (evita instanceof na tela)

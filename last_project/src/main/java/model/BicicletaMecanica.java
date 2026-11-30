@@ -1,5 +1,7 @@
 package model;
 
+import model.Enums.TipoVeiculo;
+
 public class BicicletaMecanica extends Veiculo {
     private static final long serialVersionUID = 1L;
 
@@ -24,6 +26,11 @@ public class BicicletaMecanica extends Veiculo {
     @Override
     public String getTipo() {
         return TIPO;
+    }
+
+    @Override
+    public TipoVeiculo getCategoria() {
+        return TipoVeiculo.BICICLETA_MECANICA;
     }
 
 }

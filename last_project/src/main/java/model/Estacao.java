@@ -75,7 +75,7 @@ public class Estacao implements Serializable {
         return true;
     }
 
-    // Desativa um veículo, removendo-o da estação.
+    // Desativa um veículo, e o remove da estação
     public boolean desativarVeiculo(Veiculo veiculo) {
         if (veiculo == null || !frota.contains(veiculo)) {
             throw new IllegalArgumentException(
@@ -115,7 +115,7 @@ public class Estacao implements Serializable {
     private void setNome(String nome) {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException(
-                    "O campo Nome da model.Estacao não pode estar vazio!");
+                    "O campo Nome da Estacao não pode estar vazio!");
         }
         this.nome = nome;
     }
@@ -139,7 +139,7 @@ public class Estacao implements Serializable {
     private void setCep(String cep) {
         if (cep == null || cep.isBlank()) {
             throw new IllegalArgumentException(
-                    "O campo CEP da model.Estacao não pode estar vazio!");
+                    "O campo CEP da Estacao não pode estar vazio!");
         }
 
         String cepLimpo = cep.replace("-", "").trim();
@@ -157,7 +157,7 @@ public class Estacao implements Serializable {
     private void setRua(String rua) {
         if (rua == null || rua.isBlank()) {
             throw new IllegalArgumentException(
-                    "O campo Rua da model.Estacao não pode estar vazio!");
+                    "O campo Rua da Estacao não pode estar vazio!");
         }
         this.rua = rua;
     }
@@ -219,7 +219,6 @@ public class Estacao implements Serializable {
         return new ArrayList<>(frota);
     }
 
-    // Mantido da implementação do fork: lista apenas veículos disponíveis.
     public ArrayList<Veiculo> getVeiculosDisponiveis() {
         ArrayList<Veiculo> disponiveis = new ArrayList<>();
         for (Veiculo veiculo : frota) {

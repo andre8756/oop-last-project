@@ -112,6 +112,20 @@ class PlataformaTest {
     }
 
     @Test
+    @DisplayName("PLT-55 - registrar recarga apenas para usuário ativo cadastrado")
+    void PLT_55_registrarRecargaParaUsuarioAtivoCadastrado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = new Usuario("12345678900", "Ana Silva", "ana@example.com",
+                "11999999999", new PlanoAvulso());
+        plataforma.cadastrarUsuario(usuario);
+
+        plataforma.recarregarCarteira(usuario, 12.50);
+
+        assertEquals(12.50, usuario.getCarteira().getSaldo(), 0.001);
+        assertEquals(1, usuario.getCarteira().getOperacoes().size());
+    }
+
+    @Test
     @DisplayName("PLT-09 - rejeitar usuario nulo no cadastro")
     void PLT_09_rejeitarUsuarioNuloNoCadastro() {
         Plataforma plataforma = plataformaComPlanoAvulso();
@@ -547,6 +561,28 @@ class PlataformaTest {
 
         assertThrows(IllegalArgumentException.class,
                         () -> plataforma.removerPlano(new PlanoMensal()));
+    }
+
+    @Test
+    @DisplayName("PLT-56 - rejeitar recarga para usuario nao cadastrado")
+    void PLT_56_rejeitarRecargaParaUsuarioNaoCadastrado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678909", new PlanoAvulso());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> plataforma.recarregarCarteira(usuario, 5.50));
+    }
+
+    @Test
+    @DisplayName("PLT-57 - rejeitar recarga para usuario inativo")
+    void PLT_57_rejeitarRecargaParaUsuarioInativo() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+        Usuario usuario = novoUsuario("12345678910", new PlanoAvulso());
+        assertTrue(plataforma.cadastrarUsuario(usuario));
+        assertTrue(plataforma.removerUsuario(usuario));
+
+        assertThrows(ContaInativaException.class,
+                () -> plataforma.recarregarCarteira(usuario, 5.50));
     }
 
     @Test

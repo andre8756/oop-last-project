@@ -65,7 +65,6 @@ public class EstacaoUi extends JFrame {
         pnlLinha1.add(new JLabel("CEP:"));
         pnlLinha1.add(txtCep);
 
-        // Segunda linha do formulário
         JPanel pnlLinha2 = new JPanel(new FlowLayout());
 
         pnlLinha2.add(new JLabel("Rua:"));
@@ -99,7 +98,6 @@ public class EstacaoUi extends JFrame {
         pnlRodape.add(btnCancelar);
         pnlRodape.add(lblMensagem);
 
-        // Layout da janela
         setLayout(new BorderLayout());
 
         add(pnlFormulario, BorderLayout.NORTH);
@@ -122,11 +120,6 @@ public class EstacaoUi extends JFrame {
         setSize(800, 400);
         setLocationRelativeTo(null);
     }
-
-    // =========================
-    // CADASTRAR
-    // =========================
-
 
     private void cadastrar() {
 
@@ -201,10 +194,6 @@ public class EstacaoUi extends JFrame {
         );
     }
 
-    // =========================
-    // EDITAR
-    // =========================
-
     private void editar() {
 
         int indice = lstEstacoes.getSelectedIndex();
@@ -214,15 +203,12 @@ public class EstacaoUi extends JFrame {
             return;
         }
 
-        // Guarda o índice e o próprio objeto selecionado.
         indiceEmEdicao = indice;
 
         estacaoEmEdicao = plataforma.getEstacoes().get(indice);
 
-        // Preenche os campos com os dados atuais.
         carregarDadosSelecionados(estacaoEmEdicao);
 
-        // Ativa o modo de edição.
         configurarModoEdicao(true);
 
         lblMensagem.setText(
@@ -230,7 +216,6 @@ public class EstacaoUi extends JFrame {
         );
     }
 
-    // Preenche os campos do formulário.
     private void carregarDadosSelecionados(Estacao estacao) {
 
         txtNome.setText(estacao.getNome());
@@ -247,10 +232,6 @@ public class EstacaoUi extends JFrame {
         txtEstado.setText(estacao.getEstado());
     }
 
-    // =========================
-    // SALVAR ALTERAÇÕES
-    // =========================
-
     private void salvarAlteracoes() {
 
         if (estacaoEmEdicao == null) {
@@ -262,7 +243,6 @@ public class EstacaoUi extends JFrame {
 
             int vagas = Integer.parseInt(txtVagas.getText().trim());
 
-            // Atualiza o próprio objeto da plataforma.
             estacaoEmEdicao.atualizarDados(
                     txtNome.getText().trim(),
                     vagas,
@@ -274,7 +254,6 @@ public class EstacaoUi extends JFrame {
                     txtEstado.getText().trim()
             );
 
-            // Salva os dados.
             arquivo.salvar(plataforma);
 
             int indice = indiceEmEdicao;
@@ -283,7 +262,7 @@ public class EstacaoUi extends JFrame {
 
             finalizarEdicao();
 
-            // Mantém a estação selecionada.
+            // Reaplica a seleção depois de atualizar a lista.
             lstEstacoes.setSelectedIndex(indice);
 
             lblMensagem.setText("Estação atualizada com sucesso!");
@@ -304,10 +283,6 @@ public class EstacaoUi extends JFrame {
         }
     }
 
-    // =========================
-    // CANCELAR EDIÇÃO
-    // =========================
-
     private void cancelarEdicao() {
 
         if (estacaoEmEdicao == null) {
@@ -319,7 +294,6 @@ public class EstacaoUi extends JFrame {
         lblMensagem.setText("Edição cancelada!");
     }
 
-    // Finaliza o processo de edição.
     private void finalizarEdicao() {
 
         estacaoEmEdicao = null;
@@ -329,10 +303,6 @@ public class EstacaoUi extends JFrame {
 
         configurarModoEdicao(false);
     }
-
-    // =========================
-    // REMOVER
-    // =========================
 
     private void remover() {
 
@@ -382,10 +352,6 @@ public class EstacaoUi extends JFrame {
         }
     }
 
-    // =========================
-    // ATUALIZAR LISTA
-    // =========================
-
     private void atualizarLista() {
 
         ArrayList<Estacao> estacoes = plataforma.getEstacoes();
@@ -407,10 +373,6 @@ public class EstacaoUi extends JFrame {
         lstEstacoes.setListData(linhas);
     }
 
-    // =========================
-    // CONTROLE DOS BOTÕES
-    // =========================
-
     private void configurarModoEdicao(boolean editando) {
 
         btnCadastrar.setEnabled(!editando);
@@ -422,10 +384,6 @@ public class EstacaoUi extends JFrame {
 
         lstEstacoes.setEnabled(!editando);
     }
-
-    // =========================
-    // LIMPAR CAMPOS
-    // =========================
 
     private void limparCampos() {
 

@@ -4,6 +4,7 @@ import model.Exceptions.SaldoInsuficienteException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -138,10 +139,7 @@ class CarteiraTest {
         List<String> extrato = carteira.gerarExtrato();
 
         assertEquals(1, extrato.size());
-        assertTrue(extrato.get(0).matches(
-                "1- ID: [0-9a-fA-F-]{36} - Data: \\d{2}/\\d{2}/\\d{4}"
-                        + " - Hora: \\d{2}:\\d{2} - Tipo: Entrada"
-                        + " - Valor: 5.5 - Valor após: 15.5"));
+        assertTrue(extrato.get(0).contains("Recarga - Crédito R$ 5,50 - Saldo: R$ 15,50"));
     }
 
     @Test
@@ -154,9 +152,166 @@ class CarteiraTest {
         List<String> extrato = carteira.gerarExtrato();
 
         assertEquals(2, extrato.size());
-        assertTrue(extrato.get(0).startsWith("1- ID: "));
-        assertTrue(extrato.get(0).contains(" - Tipo: Entrada - Valor: 2.0 - Valor após: 12.0"));
-        assertTrue(extrato.get(1).startsWith("2- ID: "));
-        assertTrue(extrato.get(1).contains(" - Tipo: Saída - Valor: 3.0 - Valor após: 9.0"));
+        assertTrue(extrato.get(0).startsWith("1 - "));
+        assertTrue(extrato.get(0).contains("Recarga - Crédito R$ 2,00 - Saldo: R$ 12,00"));
+        assertTrue(extrato.get(1).startsWith("2 - "));
+        assertTrue(extrato.get(1).contains("Débito R$ 3,00 - Saldo: R$ 9,00"));
+    }
+
+    @Test
+    @DisplayName("CAR-16 - ordenar lançamentos pela data e recalcular saldo")
+    void CAR_16_ordenarLancamentosPelaDataERecalcularSaldo() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime dataEncerramentoPosterior = LocalDateTime.of(2026, 11, 30, 12, 0);
+        LocalDateTime dataEncerramentoAnterior = LocalDateTime.of(2026, 11, 30, 10, 0);
+        carteira.registrarViagem(3.00, dataEncerramentoPosterior, 1, "Viagem #1");
+        carteira.registrarViagem(2.00, dataEncerramentoAnterior, 2, "Viagem #2");
+
+        List<String> extrato = carteira.gerarExtrato();
+
+        assertEquals(2, extrato.size());
+        assertTrue(extrato.get(0).contains("Viagem #2 - Débito R$ 2,00 - Saldo: R$ 8,00"));
+        assertTrue(extrato.get(1).contains("Viagem #1 - Débito R$ 3,00 - Saldo: R$ 5,00"));
+    }
+
+    @Test
+    @DisplayName("CAR-17 - incluir débito de viagem com valor zero")
+    void CAR_17_incluirDebitoDeViagemComValorZero() {
+        Carteira carteira = new Carteira(5.00);
+        carteira.registrarViagem(0.00, LocalDateTime.of(2026, 11, 30, 12, 0),
+                1, "Viagem #1");
+
+        List<String> extrato = carteira.gerarExtrato();
+
+        assertEquals(1, extrato.size());
+        assertTrue(extrato.get(0).contains("Viagem #1 - Débito R$ 0,00 - Saldo: R$ 5,00"));
+    }
+
+    @Test
+    @DisplayName("CAR-18 - registrar débito com data e descrição informadas")
+    void CAR_18_registrarDebitoComDataEDescricaoInformadas() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        carteira.debitar(2.50, data, "Plano mensal");
+
+        assertEquals(7.50, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().get(0)
+                .contains("30/11/2026 09:15 - Plano mensal - Débito R$ 2,50 - Saldo: R$ 7,50"));
+    }
+
+    @Test
+    @DisplayName("CAR-19 - rejeitar débito com data nula")
+    void CAR_19_rejeitarDebitoComDataNula() {
+        Carteira carteira = new Carteira(10.00);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.debitar(2.50, null, "Plano mensal"));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-20 - rejeitar débito com descrição em branco")
+    void CAR_20_rejeitarDebitoComDescricaoEmBranco() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.debitar(2.50, data, " "));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-21 - rejeitar débito informado com valor zero")
+    void CAR_21_rejeitarDebitoInformadoComValorZero() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.debitar(0.00, data, "Plano mensal"));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-22 - rejeitar débito informado acima do saldo")
+    void CAR_22_rejeitarDebitoInformadoAcimaDoSaldo() {
+        Carteira carteira = new Carteira(5.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(SaldoInsuficienteException.class,
+                () -> carteira.debitar(8.00, data, "Plano mensal"));
+
+        assertEquals(5.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-23 - rejeitar débito de viagem com valor negativo")
+    void CAR_23_rejeitarDebitoDeViagemComValorNegativo() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.registrarViagem(-1.00, data, 1, "Viagem #1"));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-24 - rejeitar débito de viagem com data nula")
+    void CAR_24_rejeitarDebitoDeViagemComDataNula() {
+        Carteira carteira = new Carteira(10.00);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.registrarViagem(2.00, null, 1, "Viagem #1"));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-25 - rejeitar débito de viagem com código inválido")
+    void CAR_25_rejeitarDebitoDeViagemComCodigoInvalido() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.registrarViagem(2.00, data, 0, "Viagem #1"));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-26 - rejeitar débito de viagem com descrição em branco")
+    void CAR_26_rejeitarDebitoDeViagemComDescricaoEmBranco() {
+        Carteira carteira = new Carteira(10.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> carteira.registrarViagem(2.00, data, 1, " "));
+
+        assertEquals(10.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
+    }
+
+    @Test
+    @DisplayName("CAR-27 - rejeitar débito de viagem acima do saldo")
+    void CAR_27_rejeitarDebitoDeViagemAcimaDoSaldo() {
+        Carteira carteira = new Carteira(5.00);
+        LocalDateTime data = LocalDateTime.of(2026, 11, 30, 9, 15);
+
+        assertThrows(SaldoInsuficienteException.class,
+                () -> carteira.registrarViagem(8.00, data, 1, "Viagem #1"));
+
+        assertEquals(5.00, carteira.getSaldo(), 0.001);
+        assertTrue(carteira.gerarExtrato().isEmpty());
     }
 }

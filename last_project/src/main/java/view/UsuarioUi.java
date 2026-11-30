@@ -185,7 +185,7 @@ public class UsuarioUi extends JFrame {
                     "Usuário cadastrado com sucesso!"
             );
 
-        } catch (IllegalArgumentException | IllegalStateException ex) {
+        } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -195,7 +195,7 @@ public class UsuarioUi extends JFrame {
         }
     }
 
-    // Campo opcional em branco deve virar null (email/telefone são opcionais no model.Usuario)
+    // E-mail e telefone são opcionais no modelo.
     private String vazioParaNulo(String texto) {
         String valor = texto == null ? "" : texto.trim();
         return valor.isEmpty() ? null : valor;
@@ -226,7 +226,7 @@ public class UsuarioUi extends JFrame {
             return;
         }
 
-        // Guarda o índice e o próprio objeto selecionado.
+        // Guarda o indice e o proprio objeto
         indiceEmEdicao = indice;
 
         usuarioEmEdicao = plataforma.getUsuarios().get(indice);
@@ -240,8 +240,7 @@ public class UsuarioUi extends JFrame {
         lblMensagem.setText("Editando usuário: " + usuarioEmEdicao.getNome());
     }
 
-    // Preenche os campos do formulário. CPF e Plano não mudam na edição
-    // (CPF é a identidade do usuário; troca de plano tem regra própria).
+    // CPF e plano permanecem fixos; cada alteração tem regras próprias.
     private void carregarDadosSelecionados(Usuario usuario) {
 
         txtCpf.setText(usuario.getCpf());
@@ -312,7 +311,6 @@ public class UsuarioUi extends JFrame {
         lblMensagem.setText("Edição cancelada!");
     }
 
-    // Finaliza o processo de edição.
     private void finalizarEdicao() {
 
         usuarioEmEdicao = null;
@@ -372,6 +370,9 @@ public class UsuarioUi extends JFrame {
 
             lblMensagem.setText("Usuário desativado com sucesso!");
 
+        } catch (RegraNegocioException ex) {
+            mostrarErro(ex.getMessage());
+
         } catch (IOException ex) {
 
             lblMensagem.setText(
@@ -404,14 +405,14 @@ public class UsuarioUi extends JFrame {
 
             atualizarLista();
 
-            // Mantém o usuário selecionado para refletir o novo status imediatamente.
+            // Reaplica a seleção para exibir as ações do novo status.
             if (indice < plataforma.getUsuarios().size()) {
                 lstUsuarios.setSelectedIndex(indice);
             }
 
             lblMensagem.setText("Usuário reativado com sucesso!");
 
-        } catch (IllegalArgumentException | IllegalStateException ex) {
+        } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException ex) {
 
             lblMensagem.setText(ex.getMessage());
 
@@ -445,7 +446,7 @@ public class UsuarioUi extends JFrame {
 
             double valor = Double.parseDouble(texto);
 
-            usuario.getCarteira().recarregar(valor);
+            plataforma.recarregarCarteira(usuario, valor);
 
             arquivo.salvar(plataforma);
 
@@ -461,7 +462,7 @@ public class UsuarioUi extends JFrame {
 
             mostrarErro("Informe um valor numérico para a recarga.");
 
-        } catch (IllegalArgumentException ex) {
+        } catch (RegraNegocioException | IllegalArgumentException ex) {
 
             mostrarErro(ex.getMessage());
 
@@ -507,14 +508,13 @@ public class UsuarioUi extends JFrame {
         btnSalvar.setEnabled(editando);
         btnCancelar.setEnabled(editando);
 
-        // CPF e plano são travados durante a edição (ver carregarDadosSelecionados).
         txtCpf.setEnabled(!editando);
         cmbPlano.setEnabled(!editando);
 
         lstUsuarios.setEnabled(!editando);
 
         if (editando) {
-            // Enquanto edita, nenhuma dessas três ações faz sentido.
+            // Desativa essas 3 opções enquanto edita
             btnDesativar.setEnabled(false);
             btnReativar.setEnabled(false);
             btnRecarregar.setEnabled(false);
