@@ -1,5 +1,12 @@
 package model;
 
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.EstacaoSemVagasException;
+import model.Exceptions.PeriodoFaturamentoInvalidoException;
+import model.Exceptions.PlanoEmUsoException;
+import model.Exceptions.UsuarioComViagemEmAndamentoException;
+import model.Exceptions.VeiculoIndisponivelException;
+import model.Exceptions.ViagemNaoEstaEmAndamentoException;
 import model.Enums.StatusVeiculo;
 import model.Enums.TipoVeiculo;
 import org.junit.jupiter.api.DisplayName;
@@ -56,7 +63,8 @@ class PlataformaTest {
         estacao.estacionarVeiculo(novaBicicleta());
         BicicletaMecanica veiculo = new BicicletaMecanica("Urbana 2");
 
-        assertFalse(plataforma.cadastrarVeiculo(veiculo, estacao));
+        assertThrows(EstacaoSemVagasException.class,
+                () -> plataforma.cadastrarVeiculo(veiculo, estacao));
         assertNull(plataforma.buscarVeiculoPorId(veiculo.getCodigo()));
     }
 
@@ -151,7 +159,8 @@ class PlataformaTest {
         plataforma.cadastrarVeiculo(veiculo, partida);
         plataforma.iniciarViagem(usuario, veiculo, partida);
 
-        assertFalse(plataforma.removerUsuario(usuario));
+        assertThrows(UsuarioComViagemEmAndamentoException.class,
+                () -> plataforma.removerUsuario(usuario));
         assertTrue(usuario.isContaAtiva());
     }
 
@@ -294,14 +303,14 @@ class PlataformaTest {
     }
 
     @Test
-    @DisplayName("PLT-27 - preservar plano associado e rejeitar plano inexistente")
-    void PLT_27_preservarPlanoAssociadoERejeitarInexistente() {
+    @DisplayName("PLT-27 - rejeitar remocao de plano associado")
+    void PLT_27_rejeitarRemocaoDePlanoAssociado() {
         Plataforma plataforma = plataformaComPlanoAvulso();
         plataforma.cadastrarUsuario(novoUsuario("12345678900", new PlanoAvulso()));
 
-        assertFalse(plataforma.removerPlano(new PlanoAvulso()));
-        assertThrows(IllegalArgumentException.class,
-                () -> plataforma.removerPlano(new PlanoMensal()));
+        assertThrows(PlanoEmUsoException.class,
+                () -> plataforma.removerPlano(new PlanoAvulso()));
+        assertEquals(1, plataforma.getPlanos().size());
     }
 
     @Test
@@ -349,7 +358,7 @@ class PlataformaTest {
         BicicletaMecanica veiculo = novaBicicleta();
         plataforma.cadastrarVeiculo(veiculo, partida);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ContaInativaException.class,
                 () -> plataforma.iniciarViagem(usuario, veiculo, partida));
     }
 
@@ -419,7 +428,8 @@ class PlataformaTest {
         Estacao chegada = novaEstacao(1);
         plataforma.cadastrarEstacao(chegada);
 
-        assertThrows(IllegalStateException.class, () -> plataforma.encerrarViagem(usuario, chegada));
+        assertThrows(ViagemNaoEstaEmAndamentoException.class,
+                () -> plataforma.encerrarViagem(usuario, chegada));
     }
 
     @Test
@@ -480,25 +490,22 @@ class PlataformaTest {
     }
 
     @Test
-    @DisplayName("PLT-50 - rejeitar periodo de faturamento invalido")
-    void PLT_50_rejeitarPeriodoDeFaturamentoInvalido() {
+    @DisplayName("PLT-50 - rejeitar data inicial nula no faturamento")
+    void PLT_50_rejeitarDataInicialNulaNoFaturamento() {
         Plataforma plataforma = new Plataforma();
-        LocalDate data = LocalDate.now();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> plataforma.consultarFaturamento(null, data));
-        assertThrows(IllegalArgumentException.class,
-                () -> plataforma.consultarFaturamento(data, null));
+        assertThrows(PeriodoFaturamentoInvalidoException.class,
+                () -> plataforma.consultarFaturamento(null, LocalDate.of(2026, 1, 1)));
     }
 
     @Test
     @DisplayName("PLT-51 - rejeitar periodo com data final anterior a inicial")
     void PLT_51_rejeitarPeriodoComDataFinalAnteriorAInicial() {
         Plataforma plataforma = new Plataforma();
-        LocalDate dataInicial = LocalDate.now();
+        LocalDate dataInicial = LocalDate.of(2026, 2, 2);
         LocalDate dataFinal = dataInicial.minusDays(1);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(PeriodoFaturamentoInvalidoException.class,
                 () -> plataforma.consultarFaturamento(dataInicial, dataFinal));
     }
 
@@ -522,6 +529,24 @@ class PlataformaTest {
         assertEquals(0, relatorio.getValorTotal().compareTo(
                 BigDecimal.valueOf(primeiraViagem.getValorTotal())
                         .add(BigDecimal.valueOf(ultimaViagem.getValorTotal()))));
+    }
+
+    @Test
+    @DisplayName("PLT-53 - rejeitar data final nula no faturamento")
+    void PLT_53_rejeitarDataFinalNulaNoFaturamento() {
+        Plataforma plataforma = new Plataforma();
+
+        assertThrows(PeriodoFaturamentoInvalidoException.class,
+                        () -> plataforma.consultarFaturamento(LocalDate.of(2026, 1, 1), null));
+    }
+
+    @Test
+    @DisplayName("PLT-54 - rejeitar remocao de plano nao cadastrado")
+    void PLT_54_rejeitarRemocaoDePlanoNaoCadastrado() {
+        Plataforma plataforma = plataformaComPlanoAvulso();
+
+        assertThrows(IllegalArgumentException.class,
+                        () -> plataforma.removerPlano(new PlanoMensal()));
     }
 
     @Test
@@ -579,7 +604,7 @@ class PlataformaTest {
         plataforma.cadastrarVeiculo(veiculo, estacao);
         plataforma.iniciarViagem(usuario, veiculo, estacao);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(VeiculoIndisponivelException.class,
                 () -> plataforma.enviarVeiculoParaManutencao(veiculo));
     }
 
@@ -637,7 +662,8 @@ class PlataformaTest {
         plataforma.cadastrarVeiculo(veiculo, estacao);
         plataforma.iniciarViagem(usuario, veiculo, estacao);
 
-        assertThrows(IllegalStateException.class, () -> plataforma.recarregarVeiculo(veiculo));
+        assertThrows(VeiculoIndisponivelException.class,
+                () -> plataforma.recarregarVeiculo(veiculo));
     }
 
     @Test

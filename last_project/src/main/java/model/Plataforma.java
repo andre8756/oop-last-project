@@ -1,10 +1,19 @@
 package model;
 
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.PeriodoFaturamentoInvalidoException;
+import model.Exceptions.PlanoEmUsoException;
+import model.Exceptions.UsuarioComViagemEmAndamentoException;
+import model.Exceptions.ViagemNaoEstaEmAndamentoException;
 import model.Enums.StatusVeiculo;
+import model.Enums.TipoVeiculo;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Map;
 
 public class Plataforma implements Serializable {
 
@@ -41,24 +50,6 @@ public class Plataforma implements Serializable {
         }
 
         veiculo.enviarManutencao();
-
-        return true;
-    }
-
-    public boolean devolverVeiculoParaOperacao(Veiculo veiculo) {
-
-        if (veiculo == null) {
-            throw new IllegalArgumentException("Veículo não pode ser nulo.");
-        }
-
-        Veiculo cadastrado = buscarVeiculoPorId(veiculo.getCodigo());
-
-        if (cadastrado != veiculo) {
-            return false;
-        }
-
-        // Lança exceção se o veículo não estiver em manutenção.
-        veiculo.retornarDaManutencao();
 
         return true;
     }
@@ -136,20 +127,6 @@ public class Plataforma implements Serializable {
         return veiculos.remove(veiculo);
     }
 
-    // Estação onde o veículo está estacionado (null se estiver em viagem)
-    public Estacao buscarEstacaoDoVeiculo(Veiculo veiculo) {
-        if (veiculo == null) {
-            return null;
-        }
-
-        for (Estacao estacao : estacoes) {
-            if (estacao.possuiVeiculo(veiculo.getCodigo())) {
-                return estacao;
-            }
-        }
-        return null;
-    }
-
     public Veiculo buscarVeiculoPorId(int codigo) {
         for (Veiculo veiculo : veiculos) {
             if (veiculo.getCodigo() == codigo) {
@@ -188,13 +165,18 @@ public class Plataforma implements Serializable {
         return usuarios.add(usuario);}
 
     public boolean removerUsuario(Usuario usuario) {
-        if (usuario == null || !usuario.isContaAtiva()) {
+        if (usuario == null) {
             return false;
         }
 
         Usuario usuarioCadastrado = buscarUsuarioPorCpf(usuario.getCpf());
-        if (usuarioCadastrado == null || usuarioCadastrado != usuario || usuarioCadastrado.possuiViagemEmAndamento()) {
+        if (usuarioCadastrado == null || usuarioCadastrado != usuario
+                || !usuarioCadastrado.isContaAtiva()) {
             return false;
+        }
+        if (usuarioCadastrado.possuiViagemEmAndamento()) {
+            throw new UsuarioComViagemEmAndamentoException(
+                    "Não é possível remover um usuário com viagem em andamento.");
         }
 
         usuario.setContaAtiva(false);
@@ -302,7 +284,8 @@ public class Plataforma implements Serializable {
         // Não remove um plano que ainda está associado a algum usuário.
         for (Usuario usuario : usuarios) {
             if (usuario.getPlano().getNome().equalsIgnoreCase(planoCadastrado.getNome())) {
-                return false;
+                throw new PlanoEmUsoException(
+                        "Não é possível remover um plano associado a usuários.");
             }
         }
 
@@ -325,17 +308,13 @@ public class Plataforma implements Serializable {
     // ======================= VIAGENS =======================
 
     public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida) {
-        return iniciarViagem(usuario, veiculo, estacaoPartida, LocalDateTime.now());
-    }
-
-    // Inicia a viagem na data/hora informada
-    public boolean iniciarViagem(Usuario usuario, Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio) {
         if (usuario == null || veiculo == null || estacaoPartida == null) {
             throw new IllegalArgumentException("Usuário, veículo e estação devem ser informados.");
         }
 
         if(!usuario.isContaAtiva()) {
-            throw new IllegalArgumentException("Usuário não possui conta ativa para inicar a viagem!");
+            throw new ContaInativaException(
+                    "Não é possível iniciar uma viagem com a conta inativa.");
         }
 
         if(!estacoes.contains(estacaoPartida)) {
@@ -351,15 +330,10 @@ public class Plataforma implements Serializable {
             return false;
         }
 
-        return usuario.iniciarViagem(veiculo, estacaoPartida, dataInicio);
+        return usuario.iniciarViagem(veiculo, estacaoPartida);
     }
 
     public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada) {
-        return encerrarViagem(usuario, estacaoChegada, null);
-    }
-
-    // Encerra a viagem na data/hora informada (null = agora)
-    public Viagem encerrarViagem(Usuario usuario, Estacao estacaoChegada, LocalDateTime dataFim) {
         if (usuario == null || estacaoChegada == null) {
             throw new IllegalArgumentException("Usuário e estação de chegada devem ser informados.");
         }
@@ -375,14 +349,11 @@ public class Plataforma implements Serializable {
 
         Viagem viagem = usuario.getViagemEmAndamento();
         if (viagem == null) {
-            throw new IllegalStateException("O usuário não possui viagem em andamento.");
+            throw new ViagemNaoEstaEmAndamentoException(
+                    "O usuário não possui uma viagem em andamento para encerrar.");
         }
 
-        if (dataFim == null) {
-            viagem.encerrarViagem(estacaoChegada);
-        } else {
-            viagem.encerrarViagem(estacaoChegada, dataFim);
-        }
+        viagem.encerrarViagem(estacaoChegada);
         return viagem;
     }
 
@@ -406,6 +377,54 @@ public class Plataforma implements Serializable {
         }
 
         return todasAsViagens;
+    }
+
+    public RelatorioFaturamento consultarFaturamento(LocalDate dataInicial, LocalDate dataFinal) {
+        if (dataInicial == null || dataFinal == null) {
+            throw new PeriodoFaturamentoInvalidoException(
+                    "As datas inicial e final do faturamento devem ser informadas.");
+        }
+        if (dataInicial.isAfter(dataFinal)) {
+            throw new PeriodoFaturamentoInvalidoException(
+                    "A data inicial do faturamento não pode ser posterior à data final.");
+        }
+
+        Map<TipoVeiculo, Long> quantidades = new EnumMap<>(TipoVeiculo.class);
+        Map<TipoVeiculo, BigDecimal> valores = new EnumMap<>(TipoVeiculo.class);
+        for (TipoVeiculo tipo : TipoVeiculo.values()) {
+            quantidades.put(tipo, 0L);
+            valores.put(tipo, BigDecimal.ZERO);
+        }
+
+        long quantidadeTotal = 0;
+        BigDecimal valorTotal = BigDecimal.ZERO;
+
+        for (Viagem viagem : getViagens()) {
+            if (viagem.isEmAndamento()) {
+                continue;
+            }
+
+            LocalDate dataEncerramento = viagem.getDataFim().toLocalDate();
+            if (dataEncerramento.isBefore(dataInicial) || dataEncerramento.isAfter(dataFinal)) {
+                continue;
+            }
+
+            TipoVeiculo tipo = viagem.getVeiculo().getTipo();
+            BigDecimal valorViagem = BigDecimal.valueOf(viagem.getValorTotal());
+
+            quantidades.put(tipo, quantidades.get(tipo) + 1);
+            valores.put(tipo, valores.get(tipo).add(valorViagem));
+            quantidadeTotal++;
+            valorTotal = valorTotal.add(valorViagem);
+        }
+
+        Map<TipoVeiculo, ResumoFaturamento> resumoPorTipo = new EnumMap<>(TipoVeiculo.class);
+        for (TipoVeiculo tipo : TipoVeiculo.values()) {
+            resumoPorTipo.put(tipo, new ResumoFaturamento(
+                    quantidades.get(tipo), valores.get(tipo)));
+        }
+
+        return new RelatorioFaturamento(resumoPorTipo, quantidadeTotal, valorTotal);
     }
 
 }

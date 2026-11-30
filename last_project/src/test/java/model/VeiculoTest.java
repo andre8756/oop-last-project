@@ -1,5 +1,6 @@
 package model;
 
+import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class VeiculoTest {
         BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
         veiculo.utilizarVeiculo();
 
-        assertThrows(IllegalStateException.class, veiculo::enviarManutencao);
+        assertThrows(VeiculoIndisponivelException.class, veiculo::enviarManutencao);
         assertEquals(StatusVeiculo.EM_USO, veiculo.getStatus());
     }
 
@@ -86,7 +87,7 @@ class VeiculoTest {
         BicicletaMecanica veiculo = new BicicletaMecanica("Urbana");
         veiculo.enviarManutencao();
 
-        assertThrows(IllegalStateException.class, veiculo::utilizarVeiculo);
+        assertThrows(VeiculoIndisponivelException.class, veiculo::utilizarVeiculo);
         assertEquals(StatusVeiculo.EM_MANUTENCAO, veiculo.getStatus());
     }
 

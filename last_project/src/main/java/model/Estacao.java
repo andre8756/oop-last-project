@@ -1,7 +1,5 @@
 package model;
 
-import model.Enums.StatusVeiculo;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -223,19 +221,6 @@ public class Estacao implements Serializable {
 
     public ArrayList <Veiculo> getFrota() {
         return new ArrayList<>(frota);
-    }
-
-    // Somente os veiculos que podem ser liberados para uma viagem
-    public ArrayList<Veiculo> getVeiculosDisponiveis() {
-        ArrayList<Veiculo> disponiveis = new ArrayList<>();
-
-        for (Veiculo veiculo : frota) {
-            if (veiculo.getStatus() == StatusVeiculo.DISPONIVEL) {
-                disponiveis.add(veiculo);
-            }
-        }
-
-        return disponiveis;
     }
 
     public boolean possuiVeiculo(int codigo) {

@@ -1,5 +1,6 @@
 package model;
 
+import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -99,7 +100,7 @@ class BicicletaEletricaTest {
         BicicletaEletrica bicicleta = new BicicletaEletrica("Eletrica urbana");
         bicicleta.consumirBateria(81);
 
-        assertThrows(IllegalStateException.class, bicicleta::utilizarVeiculo);
+        assertThrows(VeiculoIndisponivelException.class, bicicleta::utilizarVeiculo);
         assertEquals(StatusVeiculo.DISPONIVEL, bicicleta.getStatus());
     }
 
@@ -120,7 +121,7 @@ class BicicletaEletricaTest {
         BicicletaEletrica bicicleta = new BicicletaEletrica("Eletrica urbana");
         bicicleta.utilizarVeiculo();
 
-        assertThrows(IllegalStateException.class, bicicleta::recarregar);
+        assertThrows(VeiculoIndisponivelException.class, bicicleta::recarregar);
         assertEquals(100, bicicleta.getCargaBateria());
     }
 }

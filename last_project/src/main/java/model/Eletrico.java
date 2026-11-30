@@ -1,5 +1,6 @@
 package model;
 
+import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 
 public abstract class Eletrico extends Veiculo {
@@ -22,8 +23,8 @@ public abstract class Eletrico extends Veiculo {
     @Override
     public void utilizarVeiculo(){
         if(bateria.getCarga() < CARGA_MINIMA_VIAGEM){
-            throw new IllegalStateException("O veículo precisa de pelo menos "
-                    + CARGA_MINIMA_VIAGEM + "% de carga para ser utilizado!");
+            throw new VeiculoIndisponivelException("O veículo precisa de pelo menos "
+                    + CARGA_MINIMA_VIAGEM + "% de carga para ser utilizado.");
         }
 
         super.utilizarVeiculo();
@@ -60,7 +61,8 @@ public abstract class Eletrico extends Veiculo {
 
     public void recarregar(){
         if(getStatus() == StatusVeiculo.EM_USO){
-            throw new IllegalStateException("Um veículo em uso não pode ser recarregado!");
+            throw new VeiculoIndisponivelException(
+                    "Um veículo em uso não pode ser recarregado.");
         }
 
         bateria.recarregarBateria();

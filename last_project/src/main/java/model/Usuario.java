@@ -1,5 +1,9 @@
 package model;
 
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.SaldoInsuficienteException;
+import model.Exceptions.UsuarioComViagemEmAndamentoException;
+import model.Exceptions.VeiculoIndisponivelException;
 import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
@@ -61,19 +65,15 @@ public class Usuario implements Extratavel, Serializable {
 
     public boolean mudarPlano(Plano plano) {
         if (contaAtiva == false){
-            throw new IllegalArgumentException("Não é possível mudar de plano com a conta do usuário inativa");
+            throw new ContaInativaException(
+                    "Não é possível mudar de plano com a conta inativa.");
         }
 
         if(plano == this.plano){
             return false;
         }
-        if (plano.getValor() > carteira.getSaldo()){
-            return false;
-        }
         if (plano.getValor() > 0) {
-            if (!carteira.debitar(plano.getValor())) {
-                return false;
-            }
+            carteira.debitar(plano.getValor());
         }
         setPlano(plano);
         return true;
@@ -101,7 +101,8 @@ public class Usuario implements Extratavel, Serializable {
     public boolean iniciarViagem(Veiculo veiculo, Estacao estacaoPartida, LocalDateTime dataInicio) {
 
         if (contaAtiva == false){
-            throw new IllegalArgumentException("Não é possível inicar uma viagem com a conta do usuário inativa");
+            throw new ContaInativaException(
+                    "Não é possível iniciar uma viagem com a conta inativa.");
         }
 
         if (veiculo == null) {
@@ -110,8 +111,25 @@ public class Usuario implements Extratavel, Serializable {
         if (estacaoPartida == null) {
             throw new IllegalArgumentException("Estação de partida não pode ser nula para iniciar uma viagem.");
         }
-        if (carteira.getSaldo() < 5 || possuiViagemEmAndamento() || veiculo.getStatus() != StatusVeiculo.DISPONIVEL || (veiculo instanceof Eletrico eletrico && eletrico.getCargaBateria() < 20)) {
-            return false;
+        if (carteira.getSaldo() < 5) {
+            throw new SaldoInsuficienteException(
+                    "É necessário ter pelo menos R$ 5,00 de saldo para iniciar uma viagem.");
+        }
+        if (possuiViagemEmAndamento()) {
+            throw new UsuarioComViagemEmAndamentoException(
+                    "O usuário já possui uma viagem em andamento.");
+        }
+        if (veiculo.getStatus() != StatusVeiculo.DISPONIVEL) {
+            throw new VeiculoIndisponivelException(
+                    "O veículo não está disponível para iniciar uma viagem.");
+        }
+        if (veiculo instanceof Eletrico eletrico && eletrico.getCargaBateria() < 20) {
+            throw new VeiculoIndisponivelException(
+                    "O veículo elétrico não possui a carga mínima para iniciar uma viagem.");
+        }
+        if (!estacaoPartida.possuiVeiculo(veiculo.getCodigo())) {
+            throw new VeiculoIndisponivelException(
+                    "O veículo não está disponível na estação de partida.");
         }
 
         Viagem viagem = new Viagem(this, veiculo, estacaoPartida, dataInicio);
