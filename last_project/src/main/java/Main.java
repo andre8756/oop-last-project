@@ -14,11 +14,8 @@ import java.nio.file.StandardCopyOption;
 
 public class Main {
 
-    // Exigido pelo enunciado: precisa estar na classe que contém o main
-    public static final String CODIGO_HOMOLOGACAO = "GB-POO-26-0B7";
-
     // Pasta na raiz do projeto, exigida pelo enunciado
-    private static final String ARQUIVO = "dados-gb26/plataforma.dat";
+    private static final String ARQUIVO = "dados/plataforma.dat";
 
     public static void main(String[] args) {
         // Toda a interface Swing deve ser criada na thread de eventos
