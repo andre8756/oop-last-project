@@ -7,6 +7,7 @@ import model.PatineteEletrico;
 import model.Plataforma;
 import model.PlataformaArquivo;
 import model.Veiculo;
+import model.Exceptions.RegraNegocioException;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -135,8 +136,7 @@ public class VeiculoUi extends JFrame {
         btnRecarregar.addActionListener(e -> recarregarBateria());
         btnDisponiveis.addActionListener(e -> consultarDisponiveis());
 
-        // Quando a janela volta a ficar ativa, atualiza estações e veículos
-        // (ex.: depois de cadastrar uma estação na outra tela).
+        // Atualiza após alterações feitas em outras janelas.
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowActivated(WindowEvent e) {
@@ -158,7 +158,6 @@ public class VeiculoUi extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    // =========================
     private void cadastrar() {
 
         try {
@@ -176,7 +175,6 @@ public class VeiculoUi extends JFrame {
 
             Estacao estacao = plataforma.getEstacoes().get(indiceEstacao);
 
-            // A fábrica do tipo escolhido cria o veículo (sem if/instanceof).
             Veiculo veiculo = tipos.get((String) cmbTipo.getSelectedItem())
                     .apply(txtModelo.getText().trim());
 
@@ -207,7 +205,6 @@ public class VeiculoUi extends JFrame {
                     "Veículo cadastrado com sucesso!"
             );
 
-        } catch (IllegalArgumentException | IllegalStateException ex) {
         } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException ex) {
 
             mostrarErro(ex.getMessage());

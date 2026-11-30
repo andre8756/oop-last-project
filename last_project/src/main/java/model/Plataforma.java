@@ -1,10 +1,19 @@
 package model;
 
+import model.Enums.TipoVeiculo;
+import model.Exceptions.ContaInativaException;
+import model.Exceptions.PeriodoFaturamentoInvalidoException;
+import model.Exceptions.PlanoEmUsoException;
+import model.Exceptions.UsuarioComViagemEmAndamentoException;
+import model.Exceptions.ViagemNaoEstaEmAndamentoException;
 import model.Enums.StatusVeiculo;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Map;
 
 public class Plataforma implements Serializable {
@@ -77,7 +86,7 @@ public class Plataforma implements Serializable {
             return false;
         }
 
-        // Somente veículos elétricos possuem bateria.
+        // Somente veículos elétricos tem bateria
         if (!(veiculo instanceof Eletrico eletrico)) {
             return false;
         }
@@ -190,7 +199,7 @@ public class Plataforma implements Serializable {
         return usuarios.add(usuario);}
 
     public boolean removerUsuario(Usuario usuario) {
-        if (usuario == null || !usuario.isContaAtiva()) {
+        if (usuario == null) {
             return false;
         }
 

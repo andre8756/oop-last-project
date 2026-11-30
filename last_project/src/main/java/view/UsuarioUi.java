@@ -4,6 +4,7 @@ import model.Plano;
 import model.Plataforma;
 import model.PlataformaArquivo;
 import model.Usuario;
+import model.Exceptions.RegraNegocioException;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -114,7 +115,6 @@ public class UsuarioUi extends JFrame {
         add(new JScrollPane(lstUsuarios), BorderLayout.CENTER);
         add(pnlRodape, BorderLayout.SOUTH);
 
-        // Eventos dos botões
         btnCadastrar.addActionListener(e -> cadastrar());
         btnEditar.addActionListener(e -> editar());
         btnDesativar.addActionListener(e -> desativar());
@@ -123,8 +123,7 @@ public class UsuarioUi extends JFrame {
         btnCancelar.addActionListener(e -> cancelarEdicao());
         btnRecarregar.addActionListener(e -> recarregar());
 
-        // Troca de seleção na lista também deve atualizar quais botões ficam
-        // habilitados (ex.: usuário inativo não pode receber recarga).
+        // A seleção também altera as ações disponíveis.
         lstUsuarios.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 atualizarBotoesSelecao();
