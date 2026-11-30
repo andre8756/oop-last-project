@@ -51,7 +51,7 @@ public class JanelaPrincipal extends JFrame {
         // desabilitadas; ao criar a tela, troque para true e registre o ouvinte.
         btnEstacoes.addActionListener(e -> new EstacaoUi(plataforma, arquivo).setVisible(true));
         btnVeiculos.setEnabled(false);
-        btnUsuarios.setEnabled(false);
+        btnUsuarios.addActionListener(e -> new UsuarioUi(plataforma, arquivo).setVisible(true));
         btnViagens.setEnabled(false);
         btnExtrato.setEnabled(false);
         btnFaturamento.setEnabled(false);

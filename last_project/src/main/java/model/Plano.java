@@ -32,4 +32,13 @@ public abstract class Plano implements Serializable {
     public double getValor() {
         return valor;
     }
+
+    /**
+     * Usado pelos componentes de tela (ex.: JComboBox) para exibir o nome
+     * do plano em vez da referência padrão do objeto.
+     */
+    @Override
+    public String toString() {
+        return nome;
+    }
 }
