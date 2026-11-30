@@ -242,6 +242,58 @@ public class Estacao implements Serializable {
                 rua, numero, bairro, cidade, estado, formatarCep());
     }
 
+    public void atualizarDados(
+            String nome,
+            int quantidadeVagas,
+            String cep,
+            String rua,
+            String numero,
+            String bairro,
+            String cidade,
+            String estado) {
+
+        // Valida todos os campos antes de alterar qualquer atributo.
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome inválido!");
+        }
+
+        if (quantidadeVagas <= 0) {
+            throw new IllegalArgumentException("Quantidade de vagas inválida!");
+        }
+
+        if (quantidadeVagas < frota.size()) {
+            throw new IllegalArgumentException(
+                    "Não é possível reduzir as vagas abaixo da quantidade de veículos estacionados!"
+            );
+        }
+
+        if (cep == null || cep.isBlank()
+                || !cep.replace("-", "").trim().matches("\\d{8}")) {
+            throw new IllegalArgumentException("CEP inválido!");
+        }
+
+        if (rua == null || rua.isBlank()
+                || numero == null || numero.isBlank()
+                || bairro == null || bairro.isBlank()
+                || cidade == null || cidade.isBlank()) {
+            throw new IllegalArgumentException("Preencha todos os campos do endereço!");
+        }
+
+        if (estado == null || !estado.trim().matches("[A-Za-z]{2}")) {
+            throw new IllegalArgumentException("Estado inválido!");
+        }
+
+        // Atualiza os atributos utilizando os setters existentes.
+        setNome(nome);
+        setQuantidadeVagas(quantidadeVagas);
+        setCep(cep);
+        setRua(rua);
+        setNumero(numero);
+        setBairro(bairro);
+        setCidade(cidade);
+        setEstado(estado);
+    }
+
     private String formatarCep() {
         return cep.substring(0, 5) + "-" + cep.substring(5);
     }
