@@ -1,14 +1,9 @@
 package model;
 
 import model.Enums.StatusVeiculo;
-import model.Enums.TipoVeiculo;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.Map;
 
 public class Plataforma implements Serializable {
 
@@ -45,6 +40,24 @@ public class Plataforma implements Serializable {
         }
 
         veiculo.enviarManutencao();
+
+        return true;
+    }
+
+    public boolean devolverVeiculoParaOperacao(Veiculo veiculo) {
+
+        if (veiculo == null) {
+            throw new IllegalArgumentException("Veículo não pode ser nulo.");
+        }
+
+        Veiculo cadastrado = buscarVeiculoPorId(veiculo.getCodigo());
+
+        if (cadastrado != veiculo) {
+            return false;
+        }
+
+        // Lança exceção se o veículo não estiver em manutenção.
+        veiculo.retornarDaManutencao();
 
         return true;
     }
@@ -120,6 +133,20 @@ public class Plataforma implements Serializable {
         }
 
         return veiculos.remove(veiculo);
+    }
+
+    // Estação onde o veículo está estacionado (null se estiver em viagem)
+    public Estacao buscarEstacaoDoVeiculo(Veiculo veiculo) {
+        if (veiculo == null) {
+            return null;
+        }
+
+        for (Estacao estacao : estacoes) {
+            if (estacao.possuiVeiculo(veiculo.getCodigo())) {
+                return estacao;
+            }
+        }
+        return null;
     }
 
     public Veiculo buscarVeiculoPorId(int codigo) {
@@ -364,52 +391,6 @@ public class Plataforma implements Serializable {
         }
 
         return todasAsViagens;
-    }
-
-    public RelatorioFaturamento consultarFaturamento(LocalDate dataInicial, LocalDate dataFinal) {
-        if (dataInicial == null || dataFinal == null) {
-            throw new IllegalArgumentException("As datas inicial e final devem ser informadas.");
-        }
-        if (dataInicial.isAfter(dataFinal)) {
-            throw new IllegalArgumentException("A data inicial não pode ser posterior à data final.");
-        }
-
-        Map<TipoVeiculo, Long> quantidades = new EnumMap<>(TipoVeiculo.class);
-        Map<TipoVeiculo, BigDecimal> valores = new EnumMap<>(TipoVeiculo.class);
-        for (TipoVeiculo tipo : TipoVeiculo.values()) {
-            quantidades.put(tipo, 0L);
-            valores.put(tipo, BigDecimal.ZERO);
-        }
-
-        long quantidadeTotal = 0;
-        BigDecimal valorTotal = BigDecimal.ZERO;
-
-        for (Viagem viagem : getViagens()) {
-            if (viagem.isEmAndamento()) {
-                continue;
-            }
-
-            LocalDate dataEncerramento = viagem.getDataFim().toLocalDate();
-            if (dataEncerramento.isBefore(dataInicial) || dataEncerramento.isAfter(dataFinal)) {
-                continue;
-            }
-
-            TipoVeiculo tipo = viagem.getVeiculo().getTipo();
-            BigDecimal valorViagem = BigDecimal.valueOf(viagem.getValorTotal());
-
-            quantidades.put(tipo, quantidades.get(tipo) + 1);
-            valores.put(tipo, valores.get(tipo).add(valorViagem));
-            quantidadeTotal++;
-            valorTotal = valorTotal.add(valorViagem);
-        }
-
-        Map<TipoVeiculo, ResumoFaturamento> resumoPorTipo = new EnumMap<>(TipoVeiculo.class);
-        for (TipoVeiculo tipo : TipoVeiculo.values()) {
-            resumoPorTipo.put(tipo, new ResumoFaturamento(
-                    quantidades.get(tipo), valores.get(tipo)));
-        }
-
-        return new RelatorioFaturamento(resumoPorTipo, quantidadeTotal, valorTotal);
     }
 
 }

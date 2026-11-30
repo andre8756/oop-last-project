@@ -1,10 +1,11 @@
 package model;
 
-import model.Enums.TipoVeiculo;
-
 public class BicicletaMecanica extends Veiculo {
+    private static final long serialVersionUID = 1L;
+
     public static final double TAXA_DESBLOQUEIO = 1.00;
     public static final double VALOR_MINUTO = 0.15;
+    public static final String TIPO = "Bicicleta mecânica";
 
     public BicicletaMecanica(String modelo) {
         super(modelo);
@@ -16,13 +17,13 @@ public class BicicletaMecanica extends Veiculo {
     }
 
     @Override
-    public TipoVeiculo getTipo() {
-        return TipoVeiculo.BICICLETA_MECANICA;
+    public double valorMinuto() {
+        return VALOR_MINUTO;
     }
 
     @Override
-    public double valorMinuto() {
-        return VALOR_MINUTO;
+    public String getTipo() {
+        return TIPO;
     }
 
 }

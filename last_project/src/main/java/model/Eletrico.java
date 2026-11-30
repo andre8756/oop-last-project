@@ -3,6 +3,8 @@ package model;
 import model.Enums.StatusVeiculo;
 
 public abstract class Eletrico extends Veiculo {
+    private static final long serialVersionUID = 1L;
+
 
     private static final int CARGA_MINIMA_VIAGEM = 20;
 
@@ -66,6 +68,11 @@ public abstract class Eletrico extends Veiculo {
 
     public int getCargaBateria() {
         return bateria.getCarga();
+    }
+
+    @Override
+    public String getDescricaoBateria() {
+        return getCargaBateria() + "%";
     }
 
     public Bateria getBateria() {
