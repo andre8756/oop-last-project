@@ -32,7 +32,7 @@ public class JanelaPrincipal extends JFrame {
     private final JLabel lblMensagem = new JLabel("Dados salvos automaticamente ao concluir operações.");
 
     public JanelaPrincipal(Plataforma plataforma, PlataformaArquivo arquivo) {
-        super("GiroBlu | Painel de Operação");
+        super("GiroBlu");
         this.plataforma = plataforma;
         this.arquivo = arquivo;
 
